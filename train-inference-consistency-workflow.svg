@@ -1,0 +1,383 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160">
+  <defs>
+    <style>
+      .font-sans { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif; }
+      .font-mono { font-family: "Consolas", "Cascadia Code", "Courier New", monospace; }
+      .shadow { filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.07)); }
+      .shadow-sm { filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.06)); }
+    </style>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="1600" height="1160" fill="url(#bgGrad)"/>
+
+  <!-- ==================== HEADER ==================== -->
+  <g class="shadow">
+    <rect x="28" y="22" width="1544" height="90" rx="14" fill="url(#headerGrad)"/>
+    <text x="56" y="60" class="font-sans" font-size="26" font-weight="700" fill="#FFFFFF">train-inference-consistency 训推一致性定位 Skill 全流程架构</text>
+    <text x="56" y="90" class="font-sans" font-size="14" fill="#CBD5E1">面向 RL 大模型训推 logprob 对齐（目标 logpdiff = 0）· 冻结现场 → 五维对照 → 首差异定位 → 三层递进复验与配对验收 → 知识库闭环交付</text>
+
+    <!-- Right Metadata Badges -->
+    <rect x="1156" y="45" width="76" height="30" rx="15" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+    <text x="1194" y="65" text-anchor="middle" class="font-mono" font-size="13" font-weight="700" fill="#FFFFFF">v1.6.0</text>
+
+    <rect x="1244" y="45" width="136" height="30" rx="15" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+    <text x="1312" y="65" text-anchor="middle" class="font-sans" font-size="13" font-weight="600" fill="#FFFFFF">MindSpeed-Agent</text>
+
+    <rect x="1392" y="45" width="156" height="30" rx="15" fill="#10B981"/>
+    <text x="1470" y="65" text-anchor="middle" class="font-sans" font-size="13" font-weight="700" fill="#FFFFFF">Inferact × 昇腾 NPU</text>
+  </g>
+
+  <!-- ==================== ROW 1: STAGE 1 -> STAGE 2 -> STAGE 3 ==================== -->
+
+  <!-- STAGE 1 CARD (x: 28..480, w: 452, y: 132..492, h: 360) -->
+  <g class="shadow">
+    <rect x="28" y="132" width="452" height="360" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+    <path d="M 28 144 Q 28 132 40 132 L 468 132 Q 480 132 480 144 L 480 176 L 28 176 Z" fill="#2563EB"/>
+    <circle cx="54" cy="154" r="13" fill="#FFFFFF"/>
+    <text x="54" y="159" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#2563EB">1</text>
+    <text x="78" y="160" class="font-sans" font-size="17" font-weight="700" fill="#FFFFFF">定义目标与基线（冻结现场）</text>
+
+    <!-- Sub-card 1.1 -->
+    <rect x="44" y="190" width="420" height="66" rx="8" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1"/>
+    <text x="58" y="212" class="font-sans" font-size="14" font-weight="700" fill="#1E40AF">明确验收口径与未修复基线</text>
+    <text x="58" y="232" class="font-sans" font-size="12.5" fill="#334155">确认模型、精度（如 BF16）、并行拓扑、指标定义（有符号/绝对</text>
+    <text x="58" y="248" class="font-sans" font-size="12.5" fill="#334155">差值、有效 token、位级/误差预算），保存原生配置、日志与原始分</text>
+
+    <!-- Sub-card 1.2 -->
+    <rect x="44" y="266" width="420" height="66" rx="8" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1"/>
+    <text x="58" y="288" class="font-sans" font-size="14" font-weight="700" fill="#1E40AF">冻结真实失败轨迹与执行身份</text>
+    <text x="58" y="308" class="font-sans" font-size="12.5" fill="#334155">记录双侧实际代码/权重标识/分支；冻结 token IDs、因果位移、</text>
+    <text x="58" y="324" class="font-sans" font-size="12.5" fill="#334155">有效 mask、模态输入、评分语义与 request ↔ rank 映射</text>
+
+    <!-- Sub-card 1.3 -->
+    <rect x="44" y="342" width="420" height="66" rx="8" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1"/>
+    <text x="58" y="364" class="font-sans" font-size="14" font-weight="700" fill="#1E40AF">双侧模块盘点与高危边界标注</text>
+    <text x="58" y="384" class="font-sans" font-size="12.5" fill="#334155">按模块映射训练与推理实际路径，显式标出离散选择（路由/采样）、</text>
+    <text x="58" y="400" class="font-sans" font-size="12.5" fill="#334155">有状态读写（KV/递推态）、分片通信与精度转换点</text>
+
+    <!-- Sub-card 1.4 -->
+    <rect x="44" y="418" width="420" height="58" rx="8" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="58" y="439" class="font-sans" font-size="13" font-weight="700" fill="#1D4ED8">新模型 / 新后端接入规划（model-coverage.md）</text>
+    <text x="58" y="460" class="font-sans" font-size="12.5" fill="#475569">预先设计「减层验证 → 全量并行复现 → 原始拓扑验收」三阶段门禁</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="482" y1="312" x2="512" y2="312" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- STAGE 2 CARD (x: 516..1064, w: 548, y: 132..492, h: 360) -->
+  <g class="shadow">
+    <rect x="516" y="132" width="548" height="360" rx="12" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="1.5"/>
+    <path d="M 516 144 Q 516 132 528 132 L 1052 132 Q 1064 132 1064 144 L 1064 176 L 516 176 Z" fill="#0891B2"/>
+    <circle cx="542" cy="154" r="13" fill="#FFFFFF"/>
+    <text x="542" y="159" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#0891B2">2</text>
+    <text x="566" y="160" class="font-sans" font-size="17" font-weight="700" fill="#FFFFFF">五维正交对照矩阵（单一变量隔离根因）</text>
+
+    <!-- Matrix Row 1: A/A -->
+    <rect x="532" y="188" width="516" height="46" rx="7" fill="#ECFEFF" stroke="#CFFAFE" stroke-width="1"/>
+    <rect x="540" y="196" width="112" height="30" rx="5" fill="#0E7490"/>
+    <text x="596" y="216" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#FFFFFF">① A/A 重复性</text>
+    <text x="664" y="208" class="font-sans" font-size="12.5" font-weight="600" fill="#0F172A">同侧、同阶段、同打包重复运行</text>
+    <text x="664" y="226" class="font-sans" font-size="12" fill="#475569">建立重现性基线；自身波动时优先排查非确定性与运行状态</text>
+
+    <!-- Matrix Row 2: BI -->
+    <rect x="532" y="242" width="516" height="52" rx="7" fill="#ECFEFF" stroke="#CFFAFE" stroke-width="1"/>
+    <rect x="540" y="253" width="112" height="30" rx="5" fill="#0E7490"/>
+    <text x="596" y="273" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#FFFFFF">② 批次不变 BI</text>
+    <text x="664" y="263" class="font-sans" font-size="12.5" font-weight="600" fill="#0F172A">同侧同阶段改变 batch 大小 / 邻居 / 顺序 / 打包</text>
+    <text x="664" y="282" class="font-sans" font-size="11.5" fill="#475569">昇腾启用 deterministic_level(3)，按 ascend-batch-invariance 追至单算子</text>
+
+    <!-- Matrix Row 3: PD -->
+    <rect x="532" y="302" width="516" height="46" rx="7" fill="#ECFEFF" stroke="#CFFAFE" stroke-width="1"/>
+    <rect x="540" y="310" width="112" height="30" rx="5" fill="#0E7490"/>
+    <text x="596" y="330" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#FFFFFF">③ 阶段一致 PD</text>
+    <text x="664" y="322" class="font-sans" font-size="12.5" font-weight="600" fill="#0F172A">同一历史对比完整 Prefill / 分段 Prefill / 逐步 Decode</text>
+    <text x="664" y="340" class="font-sans" font-size="11.5" fill="#475569">覆盖混合调度、Chunked Prefill 与 KV / 递推缓存状态边界</text>
+
+    <!-- Matrix Row 4: Train vs Rollout -->
+    <rect x="532" y="356" width="516" height="52" rx="7" fill="#ECFEFF" stroke="#CFFAFE" stroke-width="1"/>
+    <rect x="540" y="367" width="112" height="30" rx="5" fill="#0E7490"/>
+    <text x="596" y="387" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#FFFFFF">④ 训推双路径</text>
+    <text x="664" y="377" class="font-sans" font-size="12.5" font-weight="600" fill="#0F172A">训练侧独立评分 vs Rollout（training-paths.md）</text>
+    <text x="664" y="396" class="font-sans" font-size="11.5" fill="#475569">分别验证「原生旧 logprob 重算」与「带梯度 Actor 前向」（禁止仅复用）</text>
+
+    <!-- Matrix Row 5: Policy Sync -->
+    <rect x="532" y="416" width="516" height="52" rx="7" fill="#ECFEFF" stroke="#CFFAFE" stroke-width="1"/>
+    <rect x="540" y="427" width="112" height="30" rx="5" fill="#0E7490"/>
+    <text x="596" y="447" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#FFFFFF">⑤ 策略同步</text>
+    <text x="664" y="437" class="font-sans" font-size="12.5" font-weight="600" fill="#0F172A">冷加载 vs 在线 refit · 多步策略版本对齐（policy-sync.md）</text>
+    <text x="664" y="456" class="font-sans" font-size="12" fill="#475569">追踪 θ₀ → θ₁ → θ₂ 权重导出、分片传输、加载与末次同步固定探针</text>
+
+    <text x="790" y="484" text-anchor="middle" class="font-sans" font-size="11.5" fill="#0E7490" font-weight="600">核心约束：同一策略权重与因果前缀 · 每组只改唯一变量 · 留存实际命中分支证据</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="1066" y1="312" x2="1096" y2="312" stroke="#4F46E5" stroke-width="2.5" marker-end="url(#arrowIndigo)"/>
+
+  <!-- STAGE 3 CARD (x: 1100..1572, w: 472, y: 132..492, h: 360) -->
+  <g class="shadow">
+    <rect x="1100" y="132" width="472" height="360" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+    <path d="M 1100 144 Q 1100 132 1112 132 L 1560 132 Q 1572 132 1572 144 L 1572 176 L 1100 176 Z" fill="#4F46E5"/>
+    <circle cx="1126" cy="154" r="13" fill="#FFFFFF"/>
+    <text x="1126" y="159" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#4F46E5">3</text>
+    <text x="1150" y="160" class="font-sans" font-size="17" font-weight="700" fill="#FFFFFF">首差异定位与因果验证</text>
+
+    <!-- Sub-card 3.1 -->
+    <rect x="1116" y="190" width="440" height="64" rx="8" fill="#EEF2FF" stroke="#E0E7FF" stroke-width="1"/>
+    <text x="1130" y="211" class="font-sans" font-size="14" font-weight="700" fill="#3730A3">沿计算依赖粗定位 → 单轴二分缩小</text>
+    <text x="1130" y="230" class="font-sans" font-size="12.5" fill="#334155">按语义等价模块边界对比完整 Tensor，沿层 / 模块 / token / rank</text>
+    <text x="1130" y="246" class="font-sans" font-size="12.5" fill="#334155">单轴收敛；上游输入或状态已不同则继续前溯（first-divergence.md）</text>
+
+    <!-- Sub-card 3.2: 4 High-risk categories -->
+    <rect x="1116" y="264" width="440" height="74" rx="8" fill="#EEF2FF" stroke="#E0E7FF" stroke-width="1"/>
+    <text x="1130" y="285" class="font-sans" font-size="14" font-weight="700" fill="#3730A3">四类核心分叉根因排查</text>
+    <rect x="1130" y="295" width="98" height="32" rx="5" fill="#FFFFFF" stroke="#A5B4FC"/>
+    <text x="1179" y="315" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#312E81">离散决策路由</text>
+    <rect x="1236" y="295" width="98" height="32" rx="5" fill="#FFFFFF" stroke="#A5B4FC"/>
+    <text x="1285" y="315" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#312E81">有状态 / 缓存</text>
+    <rect x="1342" y="295" width="98" height="32" rx="5" fill="#FFFFFF" stroke="#A5B4FC"/>
+    <text x="1391" y="315" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#312E81">通信与分片</text>
+    <rect x="1448" y="295" width="98" height="32" rx="5" fill="#FFFFFF" stroke="#A5B4FC"/>
+    <text x="1497" y="315" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#312E81">精度与内核</text>
+
+    <!-- Sub-card 3.3 -->
+    <rect x="1116" y="348" width="440" height="60" rx="8" fill="#EEF2FF" stroke="#E0E7FF" stroke-width="1"/>
+    <text x="1130" y="369" class="font-sans" font-size="14" font-weight="700" fill="#3730A3">真实调用单算子重放</text>
+    <text x="1130" y="388" class="font-sans" font-size="12.5" fill="#334155">用实际权重、输入、属性与状态重放候选算子，锁定首个</text>
+    <text x="1130" y="403" class="font-sans" font-size="12.5" fill="#334155">「输入完全一致而输出首次分叉」的精确边界</text>
+
+    <!-- Sub-card 3.4 -->
+    <rect x="1116" y="418" width="440" height="58" rx="8" fill="#F5F3FF" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="1130" y="439" class="font-sans" font-size="13.5" font-weight="700" fill="#4338CA">因果闭环验证</text>
+    <text x="1130" y="459" class="font-sans" font-size="12.5" fill="#334155">修复前复现 → 每次只改单因素并确认生效 → 同对照复验 → 查下游</text>
+  </g>
+
+  <!-- ==================== CONNECTORS ROW 1 <-> ROW 2 ==================== -->
+  <!-- Forward path: Stage 3 -> Stage 4A -->
+  <path d="M 1220 492 L 1220 518 L 480 518 L 480 540" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <rect x="650" y="505" width="320" height="24" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+  <text x="810" y="521" text-anchor="middle" class="font-sans" font-size="12" font-weight="700" fill="#047857">首差异消除且局部复验通过 → 进入分层验收</text>
+
+  <!-- Feedback loop: Stage 4 -> Stage 3 -->
+  <path d="M 1420 544 L 1420 496" fill="none" stroke="#D97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowAmber)"/>
+  <rect x="1292" y="506" width="256" height="24" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="1420" y="522" text-anchor="middle" class="font-sans" font-size="12" font-weight="700" fill="#B45309">复验出现新差异：冻结新轨迹回溯首分叉</text>
+
+  <!-- ==================== ROW 2: STAGE 4 (LAYERED VALIDATION & PAIRED ACCEPTANCE) ==================== -->
+  <g class="shadow">
+    <rect x="28" y="544" width="1544" height="328" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+    <path d="M 28 556 Q 28 544 40 544 L 1560 544 Q 1572 544 1572 556 L 1572 586 L 28 586 Z" fill="#059669"/>
+    <circle cx="54" cy="565" r="13" fill="#FFFFFF"/>
+    <text x="54" y="570" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#059669">4</text>
+    <text x="78" y="571" class="font-sans" font-size="17" font-weight="700" fill="#FFFFFF">三层递进数值复验 &amp; 配对质量与性能验收（独立留存各阶段证据）</text>
+
+    <!-- 4A Container -->
+    <rect x="44" y="598" width="880" height="258" rx="10" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="1.2"/>
+    <text x="60" y="622" class="font-sans" font-size="15" font-weight="700" fill="#065F46">4A. 三层递进数值复验阶梯（逐级门禁，不得跨级替代）</text>
+
+    <!-- L1 Box -->
+    <rect x="60" y="634" width="254" height="148" rx="8" fill="#FFFFFF" stroke="#34D399" stroke-width="1.2" class="shadow-sm"/>
+    <rect x="60" y="634" width="254" height="30" rx="8" fill="#D1FAE5"/>
+    <text x="187" y="654" text-anchor="middle" class="font-sans" font-size="13.5" font-weight="700" fill="#065F46">L1 · 减层验证</text>
+    <text x="72" y="683" class="font-sans" font-size="12" fill="#334155">• 构造减层模型，保留关键层相邻</text>
+    <text x="80" y="700" class="font-sans" font-size="12" fill="#334155">关系、路由/状态路径与分片几何</text>
+    <text x="72" y="721" class="font-sans" font-size="12" fill="#334155">• 走真实入口验证分支命中，确认</text>
+    <text x="80" y="738" class="font-sans" font-size="12" fill="#334155">修复前复现、修复后 BI/PD/前向通过</text>
+    <text x="72" y="762" class="font-sans" font-size="11.5" font-weight="600" fill="#059669">门禁：减层通过后才可放大规模</text>
+
+    <!-- Arrow L1 -> L2 -->
+    <line x1="316" y1="708" x2="340" y2="708" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+    <!-- L2 Box -->
+    <rect x="344" y="634" width="276" height="148" rx="8" fill="#FFFFFF" stroke="#34D399" stroke-width="1.2" class="shadow-sm"/>
+    <rect x="344" y="634" width="276" height="30" rx="8" fill="#D1FAE5"/>
+    <text x="482" y="654" text-anchor="middle" class="font-sans" font-size="13.5" font-weight="700" fill="#065F46">L2 · 机时受限全量并行复现</text>
+    <text x="356" y="683" class="font-sans" font-size="12" fill="#334155">• 恢复原始权重、完整层数、全量</text>
+    <text x="364" y="700" class="font-sans" font-size="12" fill="#334155">专家与原精度（如 BF16）</text>
+    <text x="356" y="721" class="font-sans" font-size="12" fill="#334155">• 从原脚本推导最少机器（合并 PP /</text>
+    <text x="364" y="738" class="font-sans" font-size="12" fill="#334155">重切组宽 / 分时回放 / 评估推理 PP）</text>
+    <text x="356" y="762" class="font-sans" font-size="11.5" font-weight="600" fill="#059669">真实推理采轨 + 训练侧独立评分</text>
+
+    <!-- Arrow L2 -> L3 -->
+    <line x1="622" y1="708" x2="646" y2="708" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+    <!-- L3 Box -->
+    <rect x="650" y="634" width="258" height="148" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.6" class="shadow-sm"/>
+    <rect x="650" y="634" width="258" height="30" rx="8" fill="#059669"/>
+    <text x="779" y="654" text-anchor="middle" class="font-sans" font-size="13.5" font-weight="700" fill="#FFFFFF">L3 · 原始拓扑全量验收</text>
+    <text x="662" y="683" class="font-sans" font-size="12" fill="#334155">• 严格按用户原脚本与正式拓扑运行</text>
+    <text x="662" y="704" class="font-sans" font-size="12" fill="#334155">• 固定权重前向 → 反向与有效更新</text>
+    <text x="670" y="721" class="font-sans" font-size="12" fill="#334155">→ 在线权重同步 → 末次固定探针</text>
+    <text x="662" y="742" class="font-sans" font-size="12" fill="#334155">• 验收环节关闭 routing replay，</text>
+    <text x="670" y="759" class="font-sans" font-size="12" fill="#334155">验证真实自然路由下 logpdiff=0</text>
+
+    <!-- Hard Gate Banner inside 4A -->
+    <rect x="60" y="794" width="848" height="48" rx="7" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="74" y="814" class="font-sans" font-size="12.5" font-weight="700" fill="#92400E">⚠ 资源硬门禁 &amp; 失败一票否决项</text>
+    <text x="74" y="833" class="font-sans" font-size="12" fill="#78350F">机器不足时必须明确回复最低机器数、每台所需卡数、当前可用量及缺口并暂停；零有效 token、缺 rank、非有限值或路径未命中均判不通过。</text>
+
+    <!-- Arrow 4A -> 4B -->
+    <line x1="926" y1="727" x2="950" y2="727" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+    <!-- 4B Container -->
+    <rect x="954" y="598" width="602" height="258" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <text x="970" y="622" class="font-sans" font-size="15" font-weight="700" fill="#0F172A">4B. 配对质量、吞吐与性能归因（原生代码 vs 训推一致版）</text>
+
+    <!-- 4B Card 1 -->
+    <rect x="970" y="634" width="278" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="984" y="656" class="font-sans" font-size="13.5" font-weight="700" fill="#1E40AF">① 模型质量配对</text>
+    <text x="984" y="677" class="font-sans" font-size="12" fill="#334155">• 同数据集/模板/种子/采样参数自然生成</text>
+    <text x="984" y="695" class="font-sans" font-size="12" fill="#334155">• 题级 2×2 统计（双对/仅基线/仅候选/双错）</text>
+    <text x="984" y="713" class="font-sans" font-size="12" fill="#334155">• 核对分差门槛（如不劣于 1%），劣则定位</text>
+
+    <!-- 4B Card 2 -->
+    <rect x="1262" y="634" width="278" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1276" y="656" class="font-sans" font-size="13.5" font-weight="700" fill="#0E7490">② 固定长度吞吐配对</text>
+    <text x="1276" y="677" class="font-sans" font-size="12" fill="#334155">• 固定输入/输出（如 8192/1024）与并发</text>
+    <text x="1276" y="695" class="font-sans" font-size="12" fill="#334155">• 同机交替运行（1/8/32/64 并发点）</text>
+    <text x="1276" y="713" class="font-sans" font-size="12" fill="#334155">• 报告吞吐降幅、TTFT、TPOT 与波动</text>
+
+    <!-- 4B Card 3 -->
+    <rect x="970" y="744" width="278" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="984" y="766" class="font-sans" font-size="13.5" font-weight="700" fill="#047857">③ 真实 Rollout 短跑与长跑</text>
+    <text x="984" y="787" class="font-sans" font-size="12" fill="#334155">• 同配置短跑（如 3 步）至少覆盖 1 次更新同步</text>
+    <text x="984" y="805" class="font-sans" font-size="12" fill="#334155">• 性能测验可开 --use-rollout-logprobs</text>
+    <text x="984" y="823" class="font-sans" font-size="12" fill="#334155">• 达标后执行长跑（如 200 步）留存全量日志</text>
+
+    <!-- 4B Card 4 -->
+    <rect x="1262" y="744" width="278" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1276" y="766" class="font-sans" font-size="13.5" font-weight="700" fill="#6D28D9">④ 六方面性能归因（performance.md）</text>
+    <text x="1276" y="787" class="font-sans" font-size="12" fill="#334155">• 1.基线对照 · 2.工作量吞吐 · 3.分段耗时</text>
+    <text x="1276" y="805" class="font-sans" font-size="12" fill="#334155">• 4.NPU 流水与多 rank · 5.算子级开销</text>
+    <text x="1276" y="823" class="font-sans" font-size="12" fill="#334155">• 6.结构性开销与单项/组合优化回归</text>
+  </g>
+
+  <!-- ==================== CONNECTOR ROW 2 -> ROW 3 ==================== -->
+  <line x1="800" y1="872" x2="800" y2="900" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+  <rect x="816" y="875" width="236" height="22" rx="11" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/>
+  <text x="934" y="890" text-anchor="middle" class="font-sans" font-size="11.5" font-weight="700" fill="#6D28D9">任务验收通过 → 必交付知识库资产</text>
+
+  <!-- ==================== ROW 3: STAGE 5 (KNOWLEDGE BASE DELIVERY) ==================== -->
+  <g class="shadow">
+    <rect x="28" y="904" width="1544" height="122" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <path d="M 28 916 Q 28 904 40 904 L 348 904 L 348 1026 L 40 1026 Q 28 1026 28 1014 Z" fill="#7C3AED"/>
+    <circle cx="54" cy="932" r="13" fill="#FFFFFF"/>
+    <text x="54" y="937" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#7C3AED">5</text>
+    <text x="78" y="938" class="font-sans" font-size="17" font-weight="700" fill="#FFFFFF">训推一致性知识库交付</text>
+    <text x="48" y="966" class="font-sans" font-size="12.5" fill="#EDE9FE">按 entry-template.md 沉淀可复用方案</text>
+    <text x="48" y="986" class="font-sans" font-size="12" fill="#DDD6FE">写入 references/knowledge/&lt;模型-平台&gt;/</text>
+    <text x="48" y="1008" class="font-sans" font-size="11.5" font-weight="600" fill="#FFFFFF">已沉淀：Qwen3.5 · DeepSeek-V4.1 · GLM-5.3</text>
+
+    <!-- 7 Deliverable Mini-Cards (x: 364..1554) -->
+    <!-- Card D1 -->
+    <rect x="364" y="918" width="160" height="94" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="444" y="942" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#5B21B6">README.md</text>
+    <text x="444" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">模型首页</text>
+    <text x="444" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">结论·范围表·最难关口</text>
+    <text x="444" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">未完成项与阅读入口</text>
+
+    <!-- Card D2 -->
+    <rect x="534" y="918" width="162" height="94" rx="8" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.3"/>
+    <text x="615" y="942" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#5B21B6">difficult-problems.md</text>
+    <text x="615" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">核心技术主文档</text>
+    <text x="615" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">难点ID·原始调用·首差异</text>
+    <text x="615" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">根因·代码修改·证据分级</text>
+
+    <!-- Card D3 -->
+    <rect x="706" y="918" width="160" height="94" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="786" y="942" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#5B21B6">recipe.md</text>
+    <text x="786" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">运行配方</text>
+    <text x="786" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">源码修订·依赖·开关表</text>
+    <text x="786" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">可复跑最小命令</text>
+
+    <!-- Card D4 -->
+    <rect x="876" y="918" width="162" height="94" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="957" y="942" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#5B21B6">alignment-findings.md</text>
+    <text x="957" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">分阶段验收记录</text>
+    <text x="957" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">基线→减层→并行→全量</text>
+    <text x="957" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">验收矩阵与覆盖缺口</text>
+
+    <!-- Card D5 -->
+    <rect x="1048" y="918" width="162" height="94" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="1129" y="942" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#5B21B6">operator-alignment.md</text>
+    <text x="1129" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">算子与训练反向</text>
+    <text x="1129" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">BI/PD/训推算子映射</text>
+    <text x="1129" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">VJP·重算与梯度验证</text>
+
+    <!-- Card D6 -->
+    <rect x="1220" y="918" width="162" height="94" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="1301" y="942" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#5B21B6">performance-summary.md</text>
+    <text x="1301" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#1E293B">六方面性能报告</text>
+    <text x="1301" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">对齐代价与优化收益</text>
+    <text x="1301" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">可选专项优化文档</text>
+
+    <!-- Card D7 -->
+    <rect x="1392" y="918" width="164" height="94" rx="8" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.3"/>
+    <text x="1474" y="942" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#5B21B6">alignment-timeline.png</text>
+    <text x="1474" y="965" text-anchor="middle" class="font-sans" font-size="12" font-weight="700" fill="#4C1D95">修复时间线图（必交付）</text>
+    <text x="1474" y="984" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">关键决策纵向时间轴</text>
+    <text x="1474" y="1000" text-anchor="middle" class="font-sans" font-size="11" fill="#475569">+ SVG 源文件与按需机制图</text>
+  </g>
+
+  <!-- ==================== BOTTOM SUPPORT BAR: 5 ON-DEMAND REFERENCES ==================== -->
+  <g>
+    <rect x="28" y="1044" width="1544" height="94" rx="10" fill="#E2E8F0" fill-opacity="0.65" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="48" y="1076" class="font-sans" font-size="14" font-weight="700" fill="#1E293B">按问题触发的专项参考</text>
+    <text x="48" y="1098" class="font-sans" font-size="12" fill="#475569">贯穿阶段 2–4 按需读取</text>
+    <text x="48" y="1117" class="font-sans" font-size="11.5" fill="#64748B">references/*.md</text>
+
+    <!-- Pill 1 -->
+    <rect x="228" y="1058" width="254" height="66" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="242" y="1080" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">rollout-diagnostics.md</text>
+    <text x="242" y="1100" class="font-sans" font-size="11.5" fill="#475569">共享前缀、采样重复、缓存命中/</text>
+    <text x="242" y="1115" class="font-sans" font-size="11.5" fill="#475569">抢占、推测解码与路由重放定位</text>
+
+    <!-- Pill 2 -->
+    <rect x="494" y="1058" width="254" height="66" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="508" y="1080" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">precision-and-adapters.md</text>
+    <text x="508" y="1100" class="font-sans" font-size="11.5" fill="#475569">量化转换链、QAT / STE 梯度规则、</text>
+    <text x="508" y="1115" class="font-sans" font-size="11.5" fill="#475569">LoRA 等适配器参数映射与同步</text>
+
+    <!-- Pill 3 -->
+    <rect x="760" y="1058" width="254" height="66" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="774" y="1080" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">recipe-and-quality.md</text>
+    <text x="774" y="1100" class="font-sans" font-size="11.5" fill="#475569">训练配方与 Loss 归约核对、</text>
+    <text x="774" y="1115" class="font-sans" font-size="11.5" fill="#475569">Reward / 评分器离线一致性校验</text>
+
+    <!-- Pill 4 -->
+    <rect x="1026" y="1058" width="254" height="66" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1040" y="1080" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">runtime-and-recovery.md</text>
+    <text x="1040" y="1100" class="font-sans" font-size="11.5" fill="#475569">源码/编译产物指纹核对、冷启动、</text>
+    <text x="1040" y="1115" class="font-sans" font-size="11.5" fill="#475569">Checkpoint 续训恢复与长跑排障</text>
+
+    <!-- Pill 5 -->
+    <rect x="1292" y="1058" width="264" height="66" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1306" y="1080" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">evidence-and-delivery.md</text>
+    <text x="1306" y="1100" class="font-sans" font-size="11.5" fill="#475569">多轮候选实验台账、旧证据可继承</text>
+    <text x="1306" y="1115" class="font-sans" font-size="11.5" fill="#475569">范围判定与最终交付复验</text>
+  </g>
+</svg>
