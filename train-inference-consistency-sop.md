@@ -8,6 +8,8 @@
 
 ## 一、全流程总览与门禁拓扑
 
+![强化学习大模型训推一致性达成 SOP 全流程决策图](./train-inference-consistency-sop.png)
+
 ```mermaid
 flowchart TD
     P0["Phase 0 · 环境核验与现场冻结<br/>隔离工作区 · 采集指纹 · 锁定原生基线与失败轨迹"] --> G0{"门禁 G0<br/>基线/轨迹/模块盘点齐全?"}

@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1796.4947916666665 1572.6199999999997" width="1796.4947916666665" height="1572.6199999999997" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="P0" data-to="G0" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1635.8074583333332,385.27 1635.8074583333332,373.27 1580.9259166666666,373.27 1580.9259166666666,211.72749999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G0" data-to="P0" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="1523.6834166666667,268.96999999999974 1523.6834166666667,304.97 1546.8425416666666,304.97 1546.8425416666666,373.27 1515.120125,373.27 1515.120125,385.27" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G0" data-to="P1" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="1466.4409166666667,211.72750000000008 1466.4409166666667,304.97 1377.8614583333333,304.97 1377.8614583333333,1097.7199999999998 807.8650416666666,1097.7199999999998 807.8650416666666,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P1" data-to="G1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="739.3942916666666,1109.7199999999998 739.3942916666666,1073.7199999999998 732.8539166666666,1073.7199999999998 732.8539166666666,938.0299999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G1" data-to="P1" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="677.4639166666666,993.4199999999998 677.4639166666666,1097.7199999999998 670.9235416666666,1097.7199999999998 670.9235416666666,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G1" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="622.0739166666666,938.0299999999999 622.0739166666666,1029.4199999999998 574.3539166666666,1029.4199999999998 574.3539166666666,1073.7199999999998 343.70283333333305,1073.7199999999998 343.70283333333305,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P2" data-to="G2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="219.06349999999975,1163.5199999999998 219.06349999999975,1255.8199999999997 251.51879166666663,1255.8199999999997 251.51879166666663,1255.8199999999997 219.09462500000018,1255.8199999999997 219.09462500000018,1267.8199999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G2" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="274.48462500000016,1323.2099999999996 274.48462500000016,1255.8199999999997 309.10929166666665,1255.8199999999997 309.10929166666665,1187.5199999999998 343.70283333333305,1187.5199999999998 343.70283333333305,1163.5199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G2" data-to="L1" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="163.7046250000003,1323.2099999999996 163.7046250000003,1255.8199999999997 82.79200000000014,1255.8199999999997 82.79200000000014,1017.4199999999998 114.58400000000006,1017.4199999999998 114.58400000000006,93.80000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L1" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="失败" points="189.1679999999999,93.80000000000001 189.1679999999999,1017.4199999999998 173.06349999999998,1017.4199999999998 173.06349999999998,1085.7199999999998 156.7438333333332,1085.7199999999998 156.7438333333332,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L1" data-to="RES" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="通过" points="263.75199999999995,93.80000000000001 263.75199999999995,129.8 365.51466666666647,129.8 365.51466666666647,210.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RES" data-to="STOP" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="不足" points="328.58799999999985,394.73333333333335 328.58799999999985,676.06" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RES" data-to="L2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="满足" points="402.4413333333332,394.73333333333323 402.4413333333332,443.65999999999997 643.4385,443.65999999999997 643.4384999999997,523.96" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L2" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="出现新差异" points="590.6283333333331,577.76 590.6283333333331,747.8599999999999 396.7936666666667,747.8599999999999 396.7936666666667,1049.7199999999998 219.06349999999975,1049.7199999999998 219.06349999999975,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L2" data-to="L3" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="通过" points="696.2486666666665,577.76 696.2486666666665,589.76 888.0065,589.76 888.0065,676.06" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L3" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="出现新差异" points="787.4875,729.8599999999999 787.4875,759.8599999999999 442.7936666666666,759.8599999999999 442.7936666666666,1061.7199999999998 281.3831666666664,1061.7199999999998 281.3831666666664,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L3" data-to="P4A" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="通过" points="888.0065,729.8599999999999 888.0065,871.3199999999999 964.0519999999999,871.3199999999999 964.0519999999999,951.6199999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P4A" data-to="P2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="质量劣化" points="918.0343333333333,1005.4199999999998 918.0343333333333,1085.7199999999998 406.0224999999998,1085.7199999999998 406.0224999999998,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P4A" data-to="P4B" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="通过" points="1010.0696666666665,1005.4199999999998 1010.0696666666665,1041.4199999999998 1042.3666249999999,1041.4199999999998 1042.3666249999999,1109.7199999999998 1058.368125,1109.7199999999998 1058.368125,1109.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P4B" data-to="L3" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="优化改动后须复验 diff=0" points="1212.4004583333333,1109.7199999999998 1212.4004583333333,939.6199999999999 988.5255,939.6199999999999 988.5255,729.8599999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P4B" data-to="P4C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="性能达标且一致性未回退" points="1135.3842916666667,1180.4199999999998 1135.3842916666667,1308.7199999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P4C" data-to="P5" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="全部通过" points="1135.3842916666667,1362.5199999999998 1135.3842916666665,1478.8199999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="G0" data-to="P0" data-label="否">
+  <rect x="1531.8425416666666" y="311.96999999999997" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1546.6075416666667" y="327.11999999999995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="G0" data-to="P1" data-label="是">
+  <rect x="1362.8614583333333" y="311.96999999999997" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1377.6264583333334" y="327.11999999999995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="G1" data-to="P1" data-label="否">
+  <rect x="662.4639166666666" y="1036.4199999999998" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="677.2289166666666" y="1051.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="G1" data-to="P2" data-label="是">
+  <rect x="559.3539166666666" y="1036.4199999999998" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="574.1189166666666" y="1051.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="G2" data-to="P2" data-label="否">
+  <rect x="294.10929166666665" y="1194.5199999999998" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="308.87429166666664" y="1209.6699999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="G2" data-to="L1" data-label="是">
+  <rect x="67.79200000000014" y="1024.4199999999998" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="82.55700000000014" y="1039.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="L1" data-to="P2" data-label="失败">
+  <rect x="152.06349999999998" y="1024.4199999999998" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="172.76849999999996" y="1039.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">失败</text>
+</g>
+<g class="edge-label" data-from="L1" data-to="RES" data-label="通过">
+  <rect x="344.51466666666647" y="136.8" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="365.21966666666646" y="151.95000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">通过</text>
+</g>
+<g class="edge-label" data-from="RES" data-to="STOP" data-label="不足">
+  <rect x="307.58799999999997" y="608.76" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="328.29299999999995" y="623.91" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">不足</text>
+</g>
+<g class="edge-label" data-from="RES" data-to="L2" data-label="满足">
+  <rect x="622.4385" y="450.65999999999997" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="643.1435" y="465.80999999999995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">满足</text>
+</g>
+<g class="edge-label" data-from="L2" data-to="P2" data-label="出现新差异">
+  <rect x="357.7936666666667" y="992.1199999999999" width="77.05000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="396.3186666666667" y="1007.2699999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">出现新差异</text>
+</g>
+<g class="edge-label" data-from="L2" data-to="L3" data-label="通过">
+  <rect x="867.0065" y="596.76" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="887.7115" y="611.91" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">通过</text>
+</g>
+<g class="edge-label" data-from="L3" data-to="P2" data-label="出现新差异">
+  <rect x="403.7936666666667" y="1024.4199999999998" width="77.05000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="442.3186666666667" y="1039.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">出现新差异</text>
+</g>
+<g class="edge-label" data-from="L3" data-to="P4A" data-label="通过">
+  <rect x="943.0519999999999" y="878.3199999999999" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="963.757" y="893.4699999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">通过</text>
+</g>
+<g class="edge-label" data-from="P4A" data-to="P2" data-label="质量劣化">
+  <rect x="885.0343333333333" y="1048.4199999999998" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="917.6193333333333" y="1063.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">质量劣化</text>
+</g>
+<g class="edge-label" data-from="P4A" data-to="P4B" data-label="通过">
+  <rect x="1021.3666249999998" y="1048.4199999999998" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1042.0716249999998" y="1063.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">通过</text>
+</g>
+<g class="edge-label" data-from="P4B" data-to="L3" data-label="优化改动后须复验 diff=0">
+  <rect x="1142.4004583333333" y="1048.4199999999998" width="139.42000000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1212.1104583333333" y="1063.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">优化改动后须复验 diff=0</text>
+</g>
+<g class="edge-label" data-from="P4B" data-to="P4C" data-label="性能达标且一致性未回退">
+  <rect x="1060.8842916666667" y="1235.4199999999998" width="148.33" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1135.0492916666667" y="1250.57" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">性能达标且一致性未回退</text>
+</g>
+<g class="edge-label" data-from="P4C" data-to="P5" data-label="全部通过">
+  <rect x="1102.3842916666667" y="1405.5199999999998" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1134.9692916666668" y="1420.6699999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">全部通过</text>
+</g>
+<g class="node" data-id="P0" data-label="Phase 0 · 环境核验与现场冻结
+隔离工作区 · 采集指纹 · 锁定原生基线与失败轨迹" data-shape="rectangle">
+  <rect x="1394.4327916666666" y="385.27" width="362.06199999999995" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1575.4637916666666" y="412.16999999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1575.4637916666666" dy="-3.9000000000000012">Phase 0 · 环境核验与现场冻结</tspan><tspan x="1575.4637916666666" dy="16.900000000000002">隔离工作区 · 采集指纹 · 锁定原生基线与失败轨迹</tspan></text>
+</g>
+<g class="node" data-id="G0" data-label="门禁 G0
+基线/轨迹/模块盘点齐全?" data-shape="diamond">
+  <polygon points="1523.6834166666665,40 1638.1684166666664,154.48499999999999 1523.6834166666665,268.96999999999997 1409.1984166666666,154.48499999999999" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1523.6834166666665" y="154.48499999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1523.6834166666665" dy="-3.9000000000000012">门禁 G0</tspan><tspan x="1523.6834166666665" dy="16.900000000000002">基线/轨迹/模块盘点齐全?</tspan></text>
+</g>
+<g class="node" data-id="P1" data-label="Phase 1 · 五维正交对照诊断
+A/A → BI → PD → 训推双路径 → 策略同步" data-shape="rectangle">
+  <rect x="602.4527916666666" y="1109.7199999999998" width="273.883" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="739.3942916666666" y="1136.62" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="739.3942916666666" dy="-3.9000000000000012">Phase 1 · 五维正交对照诊断</tspan><tspan x="739.3942916666666" dy="16.900000000000002">A/A → BI → PD → 训推双路径 → 策略同步</tspan></text>
+</g>
+<g class="node" data-id="G1" data-label="门禁 G1
+锁定唯一归因与复现对?" data-shape="diamond">
+  <polygon points="677.4639166666666,771.8599999999999 788.2439166666666,882.6399999999999 677.4639166666666,993.4199999999998 566.6839166666666,882.6399999999999" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="677.4639166666666" y="882.6399999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="677.4639166666666" dy="-3.9000000000000012">门禁 G1</tspan><tspan x="677.4639166666666" dy="16.900000000000002">锁定唯一归因与复现对?</tspan></text>
+</g>
+<g class="node" data-id="P2" data-label="Phase 2 · 首差异定位与因果修复
+单轴二分 → 单算子重放 → 单变量修复 → 反向梯度核验" data-shape="rectangle">
+  <rect x="94.42416666666645" y="1109.7199999999998" width="373.91799999999995" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="281.3831666666664" y="1136.62" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="281.3831666666664" dy="-3.9000000000000012">Phase 2 · 首差异定位与因果修复</tspan><tspan x="281.3831666666664" dy="16.900000000000002">单轴二分 → 单算子重放 → 单变量修复 → 反向梯度核验</tspan></text>
+</g>
+<g class="node" data-id="G2" data-label="门禁 G2
+首差异消除且因果闭环?" data-shape="diamond">
+  <polygon points="219.09462500000018,1267.8199999999997 329.87462500000015,1378.5999999999997 219.09462500000018,1489.3799999999997 108.31462500000019,1378.5999999999997" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="219.09462500000018" y="1378.5999999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="219.09462500000018" dy="-3.9000000000000012">门禁 G2</tspan><tspan x="219.09462500000018" dy="16.900000000000002">首差异消除且因果闭环?</tspan></text>
+</g>
+<g class="node" data-id="L1" data-label="Phase 3 · L1 减层验证
+保留路由/状态/分片几何 · 验证分支命中" data-shape="rectangle">
+  <rect x="40" y="40" width="298.33599999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="189.16799999999998" y="66.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="189.16799999999998" dy="-3.9000000000000012">Phase 3 · L1 减层验证</tspan><tspan x="189.16799999999998" dy="16.900000000000002">保留路由/状态/分片几何 · 验证分支命中</tspan></text>
+</g>
+<g class="node" data-id="RES" data-label="资源硬门禁
+可用机卡满足全量复现?" data-shape="diamond">
+  <polygon points="365.51466666666647,210.10000000000002 476.29466666666644,320.88 365.51466666666647,431.65999999999997 254.7346666666665,320.88" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="365.51466666666647" y="320.88" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="365.51466666666647" dy="-3.9000000000000012">资源硬门禁</tspan><tspan x="365.51466666666647" dy="16.900000000000002">可用机卡满足全量复现?</tspan></text>
+</g>
+<g class="node" data-id="STOP" data-label="暂停验证
+列明最低配置/可用量/缺口并回报" data-shape="rectangle">
+  <rect x="200.1679999999999" y="676.06" width="256.84" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="328.58799999999985" y="702.9599999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="328.58799999999985" dy="-3.9000000000000012">暂停验证</tspan><tspan x="328.58799999999985" dy="16.900000000000002">列明最低配置/可用量/缺口并回报</tspan></text>
+</g>
+<g class="node" data-id="L2" data-label="Phase 3 · L2 机时受限全量并行复现
+全量权重/层数/专家/原精度 · 推导最少机数" data-shape="rectangle">
+  <rect x="485.0079999999998" y="523.96" width="316.861" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="643.4384999999997" y="550.86" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="643.4384999999997" dy="-3.9000000000000012">Phase 3 · L2 机时受限全量并行复现</tspan><tspan x="643.4384999999997" dy="16.900000000000002">全量权重/层数/专家/原精度 · 推导最少机数</tspan></text>
+</g>
+<g class="node" data-id="L3" data-label="Phase 3 · L3 原始拓扑全量闭环验收
+原脚本 · 关 routing replay · 前向/反向/更新/同步/末次探针" data-shape="rectangle">
+  <rect x="686.9685" y="676.06" width="402.076" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="888.0065" y="702.9599999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="888.0065" dy="-3.9000000000000012">Phase 3 · L3 原始拓扑全量闭环验收</tspan><tspan x="888.0065" dy="16.900000000000002">原脚本 · 关 routing replay · 前向/反向/更新/同步/末次探针</tspan></text>
+</g>
+<g class="node" data-id="P4A" data-label="Phase 4.1 · 配对质量验收
+同配置 2×2 题级对照（防精度劣化）" data-shape="rectangle">
+  <rect x="825.9989999999999" y="951.6199999999999" width="276.106" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="964.0519999999999" y="978.5199999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="964.0519999999999" dy="-3.9000000000000012">Phase 4.1 · 配对质量验收</tspan><tspan x="964.0519999999999" dy="16.900000000000002">同配置 2×2 题级对照（防精度劣化）</tspan></text>
+</g>
+<g class="node" data-id="P4B" data-label="Phase 4.2 · 性能建模与算子优化
+层级模块/改动点消融 · BI/开关建模 · Attention P/D 单算子
+固定负载+真实数据集长尾 · 检索 cannbot-knowledge 优化热点算子" data-shape="rectangle">
+  <rect x="904.3357916666666" y="1109.7199999999998" width="462.097" height="70.7" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1135.3842916666667" y="1145.0699999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1135.3842916666667" dy="-12.350000000000001">Phase 4.2 · 性能建模与算子优化</tspan><tspan x="1135.3842916666667" dy="16.900000000000002">层级模块/改动点消融 · BI/开关建模 · Attention P/D 单算子</tspan><tspan x="1135.3842916666667" dy="16.900000000000002">固定负载+真实数据集长尾 · 检索 cannbot-knowledge 优化热点算子</tspan></text>
+</g>
+<g class="node" data-id="P4C" data-label="Phase 4.3 · 长跑稳定性验收
+如 200 步全量日志留证" data-shape="rectangle">
+  <rect x="1027.3417916666667" y="1308.7199999999998" width="216.08499999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1135.3842916666667" y="1335.62" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1135.3842916666667" dy="-3.9000000000000012">Phase 4.3 · 长跑稳定性验收</tspan><tspan x="1135.3842916666667" dy="16.900000000000002">如 200 步全量日志留证</tspan></text>
+</g>
+<g class="node" data-id="P5" data-label="Phase 5 · 知识库沉淀与交付签核
+7 大标准资产 + 修复时间线图 + 索引更新" data-shape="rectangle">
+  <rect x="986.5867916666666" y="1478.8199999999997" width="297.59499999999997" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1135.3842916666665" y="1505.7199999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1135.3842916666665" dy="-3.9000000000000012">Phase 5 · 知识库沉淀与交付签核</tspan><tspan x="1135.3842916666665" dy="16.900000000000002">7 大标准资产 + 修复时间线图 + 索引更新</tspan></text>
+</g>
+</svg>
