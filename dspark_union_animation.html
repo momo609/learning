@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MiniMax-M4 动画 4：DSpark 5L × MFlashKV Union 合并与尾块保护</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    /* Offline utility fallbacks if Tailwind CDN is blocked */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pulse { animation: pD 1.05s ease-in-out infinite; }
+    @keyframes pD { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .flow { stroke-dasharray: 6 5; animation: fD 0.65s linear infinite; }
+    @keyframes fD { to { stroke-dashoffset: -11; } }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MiniMax-M4 动画 4：DSpark 5L × MFlashKV Union 合并与尾块保护</h2>
+    <!-- Single Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+          <button id="m-union" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+            M4 Union 去重合并
+          </button>
+          <button id="m-naive" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+            朴素展开对比 (6×膨胀)
+          </button>
+        </div>
+        <button id="b-rej" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">
+          校验结果: 部分拒绝 (过 3/5)
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="b-play" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">暂停</button>
+        <button id="b-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">◀</button>
+        <button id="b-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">▶</button>
+        <span id="io-badge" class="ml-1 px-2 py-1 rounded font-mono font-semibold text-xs bg-[var(--card)] border border-[var(--card-border)]">
+          读盘: 138 块
+        </span>
+      </div>
+    </div>
+
+    <!-- Animated Stage -->
+    <div class="w-full overflow-x-auto">
+      <svg viewBox="0 0 820 290" class="w-full min-w-[640px] h-auto block select-none">
+        <g id="stage"></g>
+      </svg>
+    </div>
+
+    <!-- Live Narrator -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="pill" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Step 1/5</span>
+      <div id="narr" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'union';      // 'union' | 'naive'
+    let partialReject = true;
+    let step = 0;            // 0..4
+    let playing = true;
+    let timer = null;
+
+    const stage = document.getElementById('stage');
+    const narr = document.getElementById('narr');
+    const pill = document.getElementById('pill');
+    const ioBadge = document.getElementById('io-badge');
+    const bUnion = document.getElementById('m-union');
+    const bNaive = document.getElementById('m-naive');
+    const bRej = document.getElementById('b-rej');
+    const bPlay = document.getElementById('b-play');
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function drawCard(x, y, w, h, title, col, active, sub = null) {
+      stage.appendChild(el('rect', {
+        x, y, width: w, height: h, rx: 8,
+        fill: active ? col : 'var(--card)',
+        'fill-opacity': active ? '0.13' : '1',
+        stroke: active ? col : 'var(--card-border)',
+        'stroke-width': active ? 2 : 1,
+        class: active ? 'pulse' : ''
+      }));
+      stage.appendChild(el('text', {
+        x: x + w / 2, y: y + 22, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': 700, fill: active ? col : 'var(--foreground)'
+      }, title));
+      if (sub) {
+        stage.appendChild(el('text', {
+          x: x + w / 2, y: y + 41, 'text-anchor': 'middle',
+          'font-size': 12, fill: 'var(--muted-foreground)'
+        }, sub));
+      }
+    }
+
+    function render() {
+      stage.innerHTML = '';
+      const isUnion = mode === 'union';
+
+      // ---------- 1. Left Column: DSpark 5L Draft & 6 Queries ----------
+      drawCard(10, 10, 224, 270, '① DSpark 5L 草稿起草', 'var(--chart-4)', step === 0, '并行主干 + 顺序 Markov');
+
+      const toks = ['Anchor', 'd₁', 'd₂', 'd₃', 'd₄', 'd₅'];
+      toks.forEach((t, i) => {
+        const y = 60 + i * 33;
+        let fill = 'var(--background)', bd = 'var(--card-border)', fg = 'var(--foreground)';
+        let badge = i === 0 ? '已定' : `p=${(0.95 - i * 0.08).toFixed(2)}`;
+        if (step >= 3 && i > 0) {
+          const accepted = !partialReject || i <= 3;
+          fill = accepted ? 'var(--success)' : 'var(--error)';
+          bd = fill;
+          fg = 'var(--primary-foreground)';
+          badge = accepted ? '通过 ✓' : '拒绝 ✗';
+        } else if (step === 0) {
+          bd = 'var(--chart-4)';
+        }
+
+        stage.appendChild(el('rect', {
+          x: 24, y, width: 196, height: 26, rx: 5,
+          fill, 'fill-opacity': (step >= 3 && i > 0) ? '0.9' : '1',
+          stroke: bd, 'stroke-width': 1.2
+        }));
+        stage.appendChild(el('text', {
+          x: 34, y: y + 17, 'font-size': 12, 'font-weight': 700, fill: fg
+        }, `Q${i}: ${t}`));
+        stage.appendChild(el('text', {
+          x: 210, y: y + 17, 'text-anchor': 'end', 'font-size': 12,
+          'font-weight': 700, fill: (step >= 3 && i > 0) ? fg : 'var(--muted-foreground)'
+        }, badge));
+      });
+
+      // ---------- 2. Middle Column: Layer n-2 Indexer -> Union Merge ----------
+      drawCard(256, 10, 268, 152, '② Layer n-2 批量前瞻索引', 'var(--primary)', step === 1 || step === 2, '6 个相邻 Query 高度共享块!');
+
+      // Show overlapping block sets inside middle-top box
+      const qSets = [
+        'Q0 → [#12, #45, #88, #102 ...]',
+        'Q1 → [#12, #45, #88, #105 ...]',
+        'Q2 → [#12, #45, #88, #105 ...]',
+        'Q3~5 → 重合率 > 92% !',
+      ];
+      qSets.forEach((line, i) => {
+        stage.appendChild(el('text', {
+          x: 270, y: 74 + i * 21, 'font-size': 12,
+          'font-weight': i === 3 ? 700 : 400,
+          fill: i === 3 ? 'var(--primary)' : 'var(--muted-foreground)'
+        }, line));
+      });
+
+      // Middle-Bottom: Union vs Naive Prefetch Box
+      const mergeCol = isUnion ? 'var(--success)' : 'var(--error)';
+      const mergeTitle = isUnion ? '③ Request 级 Union 去重 ✓' : '③ 朴素独立预取 (灾难!)';
+      drawCard(256, 176, 268, 104, mergeTitle, mergeCol, step === 2,
+        isUnion ? '6 路合 1 份 Request Hot Row' : '按 6 路重复分配 & 重复读盘!');
+
+      stage.appendChild(el('rect', {
+        x: 270, y: 226, width: 240, height: 42, rx: 6,
+        fill: mergeCol, 'fill-opacity': '0.16', stroke: mergeCol, 'stroke-width': 1.5
+      }));
+      stage.appendChild(el('text', {
+        x: 390, y: 251, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: mergeCol
+      }, isUnion ? '仅读 138 唯一块 (省 82% IOPS!)' : '🔥 读 6×128 = 768 块 (5.6× 爆炸!)'));
+
+      // ---------- 3. Right Column: 2.74T Target Verify + 16-Tok Tail Protection ----------
+      drawCard(546, 10, 264, 126, '④ 2.74T 主模型并行 Verify', 'var(--chart-2)', step === 3, '1 次前向同时验 1+5 个 Token');
+      stage.appendChild(el('text', {
+        x: 678, y: 84, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
+        fill: step === 3 ? (partialReject ? 'var(--warning)' : 'var(--success)') : 'var(--muted-foreground)'
+      }, step < 3 ? '等待 4 KiB 块抵达 HBM...' : (partialReject ? '结果：接受 d₁~d₃，拒绝 d₄~d₅!' : '结果：5 个草稿全部通过 (EAL=5)!')));
+      stage.appendChild(el('text', {
+        x: 678, y: 112, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)'
+      }, '单流 >835 tok/s · 32并发 4,550 tok/s'));
+
+      // Right-Bottom: 16-Token Tail Block HBM Protection
+      const tailCol = step === 4 ? 'var(--success)' : 'var(--card-border)';
+      drawCard(546, 150, 264, 130, '⑤ 16-tok 尾块常驻 HBM 保护', 'var(--success)', step === 4, '防 Reject 产生 4 KiB 脏 SSD 页');
+
+      // 16 mini token slots visual inside tail block
+      const beforeCnt = 10; // already committed before this step
+      const acceptedCnt = partialReject ? 3 : 5;
+      const shownCnt = step < 3 ? beforeCnt : (step === 3 ? beforeCnt + 5 : beforeCnt + acceptedCnt);
+      for (let k = 0; k < 16; k++) {
+        const cx = 562 + k * 14.5;
+        let f = 'var(--background)', stc = 'var(--card-border)';
+        if (k < beforeCnt) { f = 'var(--primary)'; stc = 'var(--primary)'; }
+        else if (k < beforeCnt + acceptedCnt && step >= 3) { f = 'var(--success)'; stc = 'var(--success)'; }
+        else if (k < shownCnt && step === 3) { f = 'var(--error)'; stc = 'var(--error)'; }
+        stage.appendChild(el('rect', {
+          x: cx, y: 204, width: 11, height: 22, rx: 2, fill: f, stroke: stc, 'stroke-width': 1
+        }));
+      }
+      stage.appendChild(el('text', {
+        x: 678, y: 248, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
+        fill: step === 4 ? 'var(--success)' : 'var(--muted-foreground)'
+      }, step === 4
+        ? (partialReject ? 'HBM 尾块回滚 15→13/16，SSD 零脏页 ✓' : 'HBM 尾块升至 15/16，满 16 再落盘 ✓')
+        : '未满 16-tok 绝不落盘至 4 KiB SSD!'));
+      stage.appendChild(el('text', {
+        x: 678, y: 268, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)'
+      }, '已定型满 16-tok 块才异步 D2S 刷盘'));
+
+      // Connectors
+      if (step === 1) {
+        stage.appendChild(el('line', { x1: 234, y1: 110, x2: 254, y2: 110, stroke: 'var(--primary)', 'stroke-width': 3, class: 'flow' }));
+      }
+      if (step === 2) {
+        stage.appendChild(el('line', { x1: 390, y1: 162, x2: 390, y2: 176, stroke: mergeCol, 'stroke-width': 3, class: 'flow' }));
+      }
+      if (step === 3) {
+        stage.appendChild(el('line', { x1: 524, y1: 220, x2: 546, y2: 96, stroke: 'var(--chart-2)', 'stroke-width': 3, class: 'flow' }));
+      }
+      if (step === 4) {
+        stage.appendChild(el('line', { x1: 678, y1: 136, x2: 678, y2: 150, stroke: 'var(--success)', 'stroke-width': 3, class: 'flow' }));
+      }
+
+      // Narrator & Badge
+      pill.textContent = `Step ${step + 1}/5`;
+      const texts = [
+        '【Step 1 · DSpark 5 层起草】5 层稠密草稿并行生成特征 + 顺序 Markov 头逐位补齐依赖，Confidence Head 按实时并发裁定本次送 5 个草稿（连同 Anchor 共 6 个 Query）。',
+        '【Step 2 · 批量前瞻索引】Layer n-2 前瞻索引器一次性对这 6 个相邻 Token 打分。因为位置紧紧相邻，它们选出的 Top-128 历史块重合度高达 >92%！',
+        isUnion
+          ? '【Step 3 · Request 级 Union 去重合并 ✓】把 6 路索引合并去重成 1 份 Request-Owned Hot Row，仅向 MFlashKV 申请 ~138 个唯一 4 KiB 块——立省 82% SSD IOPS 与 HBM 预取槽！'
+          : '【Step 3 · 朴素展开灾难 🔥】如果不做去重，6 个 Query 各自独立申请 128 块，总计 768 块重复读盘、HBM 预取槽按 6× 暴涨，瞬间打爆 NVMe 带宽！',
+        partialReject
+          ? '【Step 4 · 2.74T 主模型一次验证】主模型零等待读完 HBM 预取槽，一次前向同时验证 5 个草稿：d₁~d₃ 全部通过 ✓，d₄~d₅ 被拒绝 ✗（输出与纯主模型 100% 数学等价）。'
+          : '【Step 4 · 2.74T 主模型一次验证】主模型一次前向同时验证 5 个草稿全部通过 ✓（EAL=5），算术强度瞬间提升 5×，单请求速度飙破 835 tok/s！',
+        partialReject
+          ? '【Step 5 · 16-tok 尾块保护免疫脏盘 ✓】d₄~d₅ 被拒后，只需把常驻 HBM 的当前活跃尾块指针从 15 退回 13 即可，底层 4 KiB NVMe SSD 只落定型满块，彻底零脏页！'
+          : '【Step 5 · 16-tok 尾块保护 ✓】当前尾块在 HBM 中推进到 15/16，直到凑满 16 tokens（精确 4 KiB）才异步 D2S 刷入 NVMe，消除碎片写与回滚复杂度！'
+      ];
+      narr.textContent = texts[step];
+
+      if (isUnion) {
+        ioBadge.textContent = '读盘: 138 块 (省 82%)';
+        ioBadge.style.color = 'var(--success)';
+      } else {
+        ioBadge.textContent = '读盘: 768 块 (5.6× 爆炸!)';
+        ioBadge.style.color = 'var(--error)';
+      }
+    }
+
+    function setMode(m) {
+      mode = m; step = 0;
+      if (m === 'union') {
+        bUnion.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bNaive.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      } else {
+        bNaive.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]';
+        bUnion.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      }
+      render();
+    }
+
+    function start() { stop(); timer = setInterval(() => { step = (step + 1) % 5; render(); }, 2600); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    bUnion.onclick = () => { setMode('union'); if (playing) start(); };
+    bNaive.onclick = () => { setMode('naive'); if (playing) start(); };
+    bRej.onclick = () => {
+      partialReject = !partialReject;
+      bRej.textContent = partialReject ? '校验结果: 部分拒绝 (过 3/5)' : '校验结果: 全部通过 (过 5/5)';
+      render();
+    };
+    bPlay.onclick = () => { playing = !playing; bPlay.textContent = playing ? '暂停' : '播放'; playing ? start() : stop(); };
+    document.getElementById('b-prev').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); step = (step + 4) % 5; render(); };
+    document.getElementById('b-next').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); step = (step + 1) % 5; render(); };
+
+    render();
+    start();
+  </script>
+</body>
+</html>

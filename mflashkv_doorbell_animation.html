@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MiniMax-M4 动画 2：MFlashKV 零 CPU 直驱 NVMe Doorbell</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    /* Offline utility fallbacks if Tailwind CDN is blocked */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pulse { animation: pulseA 1.1s ease-in-out infinite; }
+    @keyframes pulseA { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .flow { stroke-dasharray: 6 5; animation: dashA 0.65s linear infinite; }
+    @keyframes dashA { to { stroke-dashoffset: -11; } }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MiniMax-M4 动画 2：MFlashKV 零 CPU 直驱 NVMe Doorbell</h2>
+    <!-- Single Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+        <button id="m-mflash" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          MFlashKV 零CPU直驱
+        </button>
+        <button id="m-cpu" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+          传统 CPU/VFS 对比
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="b-play" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">暂停</button>
+        <button id="b-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">◀</button>
+        <button id="b-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">▶</button>
+        <button id="b-reset" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">重置</button>
+        <span id="cpu-badge" class="ml-1 px-2 py-1 rounded font-mono font-semibold text-xs bg-[var(--card)] border border-[var(--card-border)]">
+          CPU 参与: 0 次
+        </span>
+      </div>
+    </div>
+
+    <!-- Animated Hardware Topology SVG -->
+    <div class="w-full overflow-x-auto">
+      <svg viewBox="0 0 820 290" class="w-full min-w-[640px] h-auto block select-none">
+        <g id="scene"></g>
+      </svg>
+    </div>
+
+    <!-- Narrator -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="step-tag" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Step 1/5</span>
+      <div id="narr" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    const MFLASH_STEPS = [
+      {
+        acc: 'idle', hbm: '等待 4 KiB 块', cpu: 'init', q: 'mapped', ssd: 'idle',
+        arrows: [{ p: [[410, 88], [410, 152]], col: 'var(--chart-2)', lbl: '仅启动期映射 1 次' }],
+        cpuOps: 0,
+        text: '【启动期一次初始化】mflashkv_target.ko 独占裸 NVMe 控制器，把 SQ / CQ 队列与 Doorbell 寄存器直接映射到加速器地址空间。此后运行期 CPU 彻底退出！'
+      },
+      {
+        acc: 'submit', hbm: '保留预取槽', cpu: 'sleep', q: 'sq', ssd: 'idle',
+        arrows: [{ p: [[232, 185], [306, 185]], col: 'var(--primary)', lbl: '写 64B NVMe 描述符' }],
+        cpuOps: 0,
+        text: '【Phase 1 · Submit Kernel】GPU (CUDA) 或昇腾 (AIV) 自己构造 64 字节 NVMe 读命令，直接写入专属 IoLink 的 SQ 提交队列，0 次 CPU 调用！'
+      },
+      {
+        acc: 'submit', hbm: '保留预取槽', cpu: 'sleep', q: 'doorbell', ssd: 'active',
+        arrows: [
+          { p: [[232, 224], [306, 224]], col: 'var(--chart-4)', lbl: '单边写 SQ-Tail 门铃!' },
+          { p: [[514, 215], [596, 215]], col: 'var(--chart-4)', lbl: '唤醒 NVMe 控制器' }
+        ],
+        cpuOps: 0,
+        text: '【加速器直敲 Doorbell】通过 NVIDIA DOCA GPUNetIO (RoCEv2) 或昇腾 UDMA/URMA，加速器直接按响 SQ-Tail Doorbell 门铃！主机 CPU 全程休眠 0% 负载。'
+      },
+      {
+        acc: 'compute', hbm: '零拷贝接收 4 KiB!', cpu: 'sleep', q: 'cq', ssd: 'dma',
+        arrows: [
+          { p: [[596, 175], [514, 175]], col: 'var(--success)', lbl: '写 CQ 完成项' },
+          { p: [[680, 136], [680, 114], [126, 114], [126, 136]], col: 'var(--success)', lbl: '4 KiB 零拷贝直写 HBM (绕过 CPU/DRAM!)' }
+        ],
+        cpuOps: 0,
+        text: '【4 KiB 零拷贝直通 HBM】NVMe 控制器读出严格对齐的 4 KiB 物理页，直接经 PCIe / RDMA DMA 写入 HBM 预取槽（期间主干正忙着算 MoE）！'
+      },
+      {
+        acc: 'finish', hbm: '4 KiB 就绪 ✓', cpu: 'sleep', q: 'done', ssd: 'idle',
+        arrows: [{ p: [[306, 200], [232, 200]], col: 'var(--success)', lbl: 'Finish 核收割 CQ 门铃 ✓' }],
+        cpuOps: 0,
+        text: '【Phase 2 · Finish Kernel】到达 Layer n 前，设备端 Finish Kernel 直接校验 CQ 并更新 CQ-Head Doorbell，MSA2 无缝消费 HBM 块！全程 CPU 参与 = 0！'
+      }
+    ];
+
+    const CPU_STEPS = [
+      {
+        acc: 'stall', hbm: '空等中...', cpu: 'busy', q: 'idle', ssd: 'idle',
+        arrows: [{ p: [[126, 136], [126, 56], [306, 56]], col: 'var(--error)', lbl: '1. Host-Device 同步叫醒 CPU' }],
+        cpuOps: 1,
+        text: '【传统路径 #1 · 同步叫醒 CPU】GPU 不能自己读盘，必须先发信号通知 Host CPU 线程，引入 Host-Device 同步开销。'
+      },
+      {
+        acc: 'stall', hbm: '空等中...', cpu: 'busy', q: 'sq', ssd: 'active',
+        arrows: [
+          { p: [[410, 96], [410, 152]], col: 'var(--error)', lbl: '2. 陷进内核 VFS/块层' },
+          { p: [[514, 195], [596, 195]], col: 'var(--warning)', lbl: 'CPU 下发读盘' }
+        ],
+        cpuOps: 2,
+        text: '【传统路径 #2 · 穿越 Linux 协议栈】CPU 经过系统调用、VFS 文件系统、页表映射和通用块设备层才下发给 SSD，百万 IOPS 下 CPU 迅速打满。'
+      },
+      {
+        acc: 'stall', hbm: '继续空等...', cpu: 'busy', q: 'cq', ssd: 'dma',
+        arrows: [{ p: [[680, 136], [680, 56], [514, 56]], col: 'var(--warning)', lbl: '3. 先拷贝进 Host DRAM 页缓存!' }],
+        cpuOps: 3,
+        text: '【传统路径 #3 · 多余中转拷贝】NVMe 数据不能直进 HBM，先被 DMA 写进 Host CPU 内存（Page Cache），并触发硬件中断唤醒 CPU！'
+      },
+      {
+        acc: 'stall', hbm: 'H2D 搬运中...', cpu: 'busy', q: 'idle', ssd: 'idle',
+        arrows: [{ p: [[306, 72], [180, 72], [180, 136]], col: 'var(--error)', lbl: '4. CPU 发起二次 PCIe H2D 拷贝!' }],
+        cpuOps: 4,
+        text: '【传统路径 #4 · 二次搬运与抖动】CPU 再把数据从 Host DRAM 经 PCIe H2D 搬进 GPU HBM，再通知 GPU 恢复——延迟叠加、抖动剧烈！'
+      }
+    ];
+
+    let mode = 'mflash';
+    let idx = 0;
+    let playing = true;
+    let timer = null;
+
+    const scene = document.getElementById('scene');
+    const narr = document.getElementById('narr');
+    const stepTag = document.getElementById('step-tag');
+    const cpuBadge = document.getElementById('cpu-badge');
+    const bMflash = document.getElementById('m-mflash');
+    const bCpu = document.getElementById('m-cpu');
+    const bPlay = document.getElementById('b-play');
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function drawBox(x, y, w, h, title, sub, stateCol, isHot, extra = null) {
+      scene.appendChild(el('rect', {
+        x, y, width: w, height: h, rx: 10,
+        fill: isHot ? stateCol : 'var(--card)',
+        'fill-opacity': isHot ? '0.14' : '1',
+        stroke: isHot ? stateCol : 'var(--card-border)',
+        'stroke-width': isHot ? 2 : 1.2,
+        class: isHot ? 'pulse' : ''
+      }));
+      scene.appendChild(el('text', {
+        x: x + w / 2, y: y + 26, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+      }, title));
+      scene.appendChild(el('text', {
+        x: x + w / 2, y: y + 48, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': isHot ? 700 : 400,
+        fill: isHot ? stateCol : 'var(--muted-foreground)'
+      }, sub));
+      if (extra) {
+        scene.appendChild(el('rect', {
+          x: x + 14, y: y + 66, width: w - 28, height: h - 80, rx: 6,
+          fill: 'var(--background)', stroke: extra.col, 'stroke-width': 1.2
+        }));
+        scene.appendChild(el('text', {
+          x: x + w / 2, y: y + 66 + (h - 80) / 2 + 4, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: extra.col
+        }, extra.text));
+      }
+    }
+
+    function render() {
+      const steps = mode === 'mflash' ? MFLASH_STEPS : CPU_STEPS;
+      const st = steps[idx];
+      scene.innerHTML = '';
+
+      // 1. Host CPU Box (Top Center)
+      const cpuHot = st.cpu === 'busy';
+      const cpuInit = st.cpu === 'init';
+      const cpuCol = cpuHot ? 'var(--error)' : (cpuInit ? 'var(--chart-2)' : 'var(--muted-foreground)');
+      const cpuSub = cpuHot ? '🔥 VFS / 中断 / 拷贝满载!' : (cpuInit ? 'mflashkv_target.ko 映射' : '💤 0% 参与 (已彻底绕过)');
+      drawBox(306, 14, 208, 76, 'Host CPU + Linux VFS', cpuSub, cpuCol, cpuHot || cpuInit);
+
+      // 2. Accelerator Box (Left)
+      const accMap = {
+        idle:    { col: 'var(--card-border)', sub: 'GPU / 昇腾 NPU', hot: false },
+        submit:  { col: 'var(--primary)',     sub: 'Submit Kernel 运行中', hot: true },
+        compute: { col: 'var(--success)',     sub: '并行计算 MoE (零阻塞)', hot: true },
+        finish:  { col: 'var(--success)',     sub: 'Finish Kernel 确认 ✓', hot: true },
+        stall:   { col: 'var(--error)',       sub: '⛔ 阻塞等待 CPU/SSD', hot: true },
+      }[st.acc];
+      drawBox(18, 138, 214, 138, 'AI 加速器 (GPU / 昇腾)', accMap.sub, accMap.col, accMap.hot, {
+        col: st.hbm.includes('✓') || st.hbm.includes('零拷贝') ? 'var(--success)' : 'var(--muted-foreground)',
+        text: `HBM: ${st.hbm}`
+      });
+
+      // 3. NVMe Queue + Doorbell Box (Bottom Center)
+      const qMap = {
+        idle:     { col: 'var(--card-border)', sub: '标准驱动队列', hot: false, extra: 'SQ / CQ / Doorbell' },
+        mapped:   { col: 'var(--chart-2)',     sub: '已直通映射至加速器', hot: true, extra: '/dev/mflashkv_target' },
+        sq:       { col: 'var(--primary)',     sub: 'SQ 收到 64B 描述符', hot: true, extra: 'IoLink 独立队列对' },
+        doorbell: { col: 'var(--chart-4)',     sub: '🔔 SQ-Tail 门铃被敲响!', hot: true, extra: 'DOCA RoCEv2 / 昇腾 UDMA' },
+        cq:       { col: 'var(--success)',     sub: 'CQ 写入完成状态', hot: true, extra: '等待收割完成项' },
+        done:     { col: 'var(--success)',     sub: '🔔 CQ-Head 门铃已更新', hot: true, extra: '本批 I/O 闭环 ✓' },
+      }[st.q];
+      drawBox(306, 152, 208, 124, 'NVMe 硬件队列 & 门铃', qMap.sub, qMap.col, qMap.hot, {
+        col: qMap.hot ? qMap.col : 'var(--muted-foreground)', text: qMap.extra
+      });
+
+      // 4. NVMe SSD Pool (Right)
+      const ssdHot = st.ssd === 'active' || st.ssd === 'dma';
+      const ssdCol = st.ssd === 'dma' ? 'var(--success)' : 'var(--chart-4)';
+      const ssdSub = st.ssd === 'dma' ? '⚡ 4 KiB 零读放大传输中' : (st.ssd === 'active' ? '定位 4 KiB 物理页...' : '待机 ($1.25/GB 裸盘)');
+      drawBox(596, 138, 208, 138, 'NVMe SSD 裸盘池', ssdSub, ssdCol, ssdHot, {
+        col: ssdHot ? ssdCol : 'var(--muted-foreground)', text: '16 tok × 256d = 4 KiB'
+      });
+
+      // 5. Animated Arrows
+      st.arrows.forEach((a) => {
+        const pts = a.p.map(pt => pt.join(',')).join(' ');
+        scene.appendChild(el('polyline', {
+          points: pts, fill: 'none', stroke: a.col, 'stroke-width': 2.8, class: 'flow'
+        }));
+        const last = a.p[a.p.length - 1];
+        scene.appendChild(el('circle', { cx: last[0], cy: last[1], r: 4.5, fill: a.col }));
+
+        // Label at midpoint of longest segment
+        let bestMid = [410, 120], bestLen = -1;
+        for (let i = 0; i < a.p.length - 1; i++) {
+          const dx = a.p[i + 1][0] - a.p[i][0], dy = a.p[i + 1][1] - a.p[i][1];
+          const len = Math.hypot(dx, dy);
+          if (len > bestLen) {
+            bestLen = len;
+            bestMid = [(a.p[i][0] + a.p[i + 1][0]) / 2, (a.p[i][1] + a.p[i + 1][1]) / 2];
+          }
+        }
+        const lw = Math.max(108, a.lbl.length * 10.5 + 16);
+        scene.appendChild(el('rect', {
+          x: bestMid[0] - lw / 2, y: bestMid[1] - 12, width: lw, height: 22, rx: 5,
+          fill: 'var(--card)', stroke: a.col, 'stroke-width': 1.2
+        }));
+        scene.appendChild(el('text', {
+          x: bestMid[0], y: bestMid[1] + 3, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: a.col
+        }, a.lbl));
+      });
+
+      stepTag.textContent = `Step ${idx + 1}/${steps.length}`;
+      narr.textContent = st.text;
+      if (st.cpuOps === 0) {
+        cpuBadge.textContent = 'CPU 参与: 0 次 (零拷贝直通)';
+        cpuBadge.style.color = 'var(--success)';
+      } else {
+        cpuBadge.textContent = `CPU 介入: ${st.cpuOps} 次 (瓶颈!)`;
+        cpuBadge.style.color = 'var(--error)';
+      }
+    }
+
+    function setMode(m) {
+      mode = m; idx = 0;
+      if (m === 'mflash') {
+        bMflash.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bCpu.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      } else {
+        bCpu.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]';
+        bMflash.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      }
+      render();
+    }
+
+    function start() {
+      stop();
+      timer = setInterval(() => {
+        const steps = mode === 'mflash' ? MFLASH_STEPS : CPU_STEPS;
+        idx = (idx + 1) % steps.length;
+        render();
+      }, 2500);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    bMflash.onclick = () => { setMode('mflash'); if (playing) start(); };
+    bCpu.onclick = () => { setMode('cpu'); if (playing) start(); };
+    bPlay.onclick = () => { playing = !playing; bPlay.textContent = playing ? '暂停' : '播放'; playing ? start() : stop(); };
+    document.getElementById('b-prev').onclick = () => {
+      playing = false; bPlay.textContent = '播放'; stop();
+      const n = (mode === 'mflash' ? MFLASH_STEPS : CPU_STEPS).length;
+      idx = (idx - 1 + n) % n; render();
+    };
+    document.getElementById('b-next').onclick = () => {
+      playing = false; bPlay.textContent = '播放'; stop();
+      const n = (mode === 'mflash' ? MFLASH_STEPS : CPU_STEPS).length;
+      idx = (idx + 1) % n; render();
+    };
+    document.getElementById('b-reset').onclick = () => { idx = 0; render(); if (playing) start(); };
+
+    render();
+    start();
+  </script>
+</body>
+</html>

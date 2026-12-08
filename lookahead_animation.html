@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MiniMax-M4 动画 1：2 层前瞻流水线 (2-Layer Lookahead)</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    /* Offline utility fallbacks if Tailwind CDN is blocked */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pulse-ring {
+      animation: pulseRing 1.2s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .flow-dash {
+      stroke-dasharray: 6 5;
+      animation: dashMove 0.7s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -11; }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MiniMax-M4 动画 1：2 层前瞻流水线 (2-Layer Lookahead)</h2>
+    <!-- Compact Single Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+        <button id="btn-m2" class="px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">
+          M4 2层前瞻 (m=2)
+        </button>
+        <button id="btn-m0" class="px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--card)] text-[var(--muted-foreground)]">
+          传统同层对比 (m=0)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-play" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-85 font-medium cursor-pointer">
+          暂停
+        </button>
+        <button id="btn-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-85 cursor-pointer" title="上一步">
+          ◀
+        </button>
+        <button id="btn-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-85 cursor-pointer" title="下一步">
+          ▶
+        </button>
+        <button id="btn-reset" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-85 cursor-pointer">
+          重置
+        </button>
+        <span id="stall-badge" class="ml-1 px-2 py-1 rounded font-mono font-semibold text-xs bg-[var(--card)] border border-[var(--card-border)]">
+          空等: 0 拍
+        </span>
+      </div>
+    </div>
+
+    <!-- Interactive Animated SVG Pipeline -->
+    <div class="w-full overflow-x-auto">
+      <svg id="stage" viewBox="0 0 820 306" class="w-full min-w-[640px] h-auto block select-none">
+        <!-- Lane Backgrounds -->
+        <rect x="4" y="6" width="812" height="90" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1" />
+        <rect x="4" y="106" width="812" height="72" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1" />
+        <rect x="4" y="188" width="812" height="110" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1" />
+
+        <!-- Lane Labels -->
+        <text x="16" y="34" font-size="12" font-weight="700" fill="var(--foreground)">① 主干计算流</text>
+        <text x="16" y="54" font-size="12" fill="var(--muted-foreground)">GPU / 昇腾 Cube</text>
+        <text id="main-status" x="16" y="78" font-size="12" font-weight="700" fill="var(--success)">● 运行中</text>
+
+        <text x="16" y="135" font-size="12" font-weight="700" fill="var(--foreground)">② 索引器 (Indexer)</text>
+        <text x="16" y="156" font-size="12" fill="var(--muted-foreground)">选出 Top-128 块</text>
+
+        <text x="16" y="216" font-size="12" font-weight="700" fill="var(--foreground)">③ MFlashKV 存储</text>
+        <text x="16" y="236" font-size="12" fill="var(--muted-foreground)">NVMe SSD → HBM</text>
+        <text x="16" y="258" font-size="12" fill="var(--muted-foreground)">2-Slot 环形预取槽</text>
+
+        <!-- Vertical divider after labels -->
+        <line x1="150" y1="12" x2="150" y2="292" stroke="var(--card-border)" stroke-width="1" />
+
+        <!-- Dynamic SVG Layer populated by JS -->
+        <g id="dynamic-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Live Step Narrator -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="step-pill" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
+        Step 1/9
+      </span>
+      <div id="narrator" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    const M2_STEPS = [
+      {
+        main: 'L0_A', mainState: 'run',
+        idx: null,
+        ssd: null,
+        slot0: { label: '空闲', state: 'idle' },
+        slot1: { label: '空闲', state: 'idle' },
+        arrows: [],
+        stalls: 0,
+        text: '【Layer 0 Attention】首两层 (L0/L1) 无前置层，直接用常驻 HBM 的本地 KV 计算。一旦 L0 Attn 算完，立刻产出残差流 x\'₀！'
+      },
+      {
+        main: 'L0_M', mainState: 'run',
+        idx: { id: 'Idx(L2)', x: 244, label: 'Idx(L2) 读 x\'₀' },
+        ssd: null,
+        slot0: { label: '待写入 (L2)', state: 'idle' },
+        slot1: { label: '空闲', state: 'idle' },
+        arrows: [{ from: [232, 74], to: [288, 118], color: 'var(--chart-4)', label: '偷看 x\'₀' }],
+        stalls: 0,
+        text: '【并行起跑！】主干正在算 L0 MoE（384 专家）；同时 L2 的前瞻索引器拿到 x\'₀，趁着 L0 MoE 计算，提前算出 L2 需要的 Top-128 块 ID！'
+      },
+      {
+        main: 'L1_A', mainState: 'run',
+        idx: { id: 'Idx(L2)', x: 244, label: 'Idx(L2) 完成 ✓', done: true },
+        ssd: { label: 'NVMe 异步读 L2 冷块 (4 KiB)...', targetSlot: 0, progress: 0.5 },
+        slot0: { label: '预取 L2 中 (50%)', state: 'loading' },
+        slot1: { label: '空闲', state: 'idle' },
+        arrows: [{ from: [310, 166], to: [310, 206], color: 'var(--success)', label: '敲 Doorbell' }],
+        stalls: 0,
+        text: '【零等待读盘！】主干丝滑进入 L1 Attention；后台 MFlashKV 已经敲响 NVMe Doorbell，把 L2 的 4 KiB 冷块异步流式搬向 HBM Slot 0。'
+      },
+      {
+        main: 'L1_M', mainState: 'run',
+        idx: { id: 'Idx(L3)', x: 412, label: 'Idx(L3) 读 x\'₁' },
+        ssd: { label: 'NVMe 异步读 L2 冷块 (100% ✓)', targetSlot: 0, progress: 1.0 },
+        slot0: { label: 'L2 就绪 READY ✓', state: 'ready' },
+        slot1: { label: '待写入 (L3)', state: 'idle' },
+        arrows: [{ from: [400, 74], to: [456, 118], color: 'var(--chart-4)', label: '偷看 x\'₁' }],
+        stalls: 0,
+        text: '【双流水线叠加！】主干算 L1 MoE 时：① L2 的 SSD 冷块已全部抵达 Slot 0 就绪！② L3 索引器同时偷看 L1 残差 x\'₁，启动下一棒！'
+      },
+      {
+        main: 'L2_A', mainState: 'run',
+        idx: { id: 'Idx(L3)', x: 412, label: 'Idx(L3) 完成 ✓', done: true },
+        ssd: { label: 'NVMe 异步读 L3 冷块 (4 KiB)...', targetSlot: 1, progress: 0.5 },
+        slot0: { label: 'L2 消费中 (零等待!)', state: 'consume' },
+        slot1: { label: '预取 L3 中 (50%)', state: 'loading' },
+        arrows: [
+          { from: [548, 224], to: [515, 76], color: 'var(--success)', label: '零停顿消费!' },
+          { from: [474, 166], to: [390, 206], color: 'var(--chart-2)', label: '敲 Doorbell' }
+        ],
+        stalls: 0,
+        text: '【完美命中！】主干到达 L2 Attention：Slot 0 早已备好全部 KV，0 微秒等待直接开算！同时后台已经在往 Slot 1 异步预取 L3 的冷块！'
+      },
+      {
+        main: 'L2_M', mainState: 'run',
+        idx: { id: 'Idx(L4)', x: 580, label: 'Idx(L4) 读 x\'₂' },
+        ssd: { label: 'NVMe 异步读 L3 冷块 (100% ✓)', targetSlot: 1, progress: 1.0 },
+        slot0: { label: '已释放 (复用给 L4)', state: 'idle' },
+        slot1: { label: 'L3 就绪 READY ✓', state: 'ready' },
+        arrows: [{ from: [568, 74], to: [624, 118], color: 'var(--chart-4)', label: '偷看 x\'₂' }],
+        stalls: 0,
+        text: '【环形槽复用！】L2 算完立刻释放 Slot 0（准备循环装 L4，固定地址不破静态图！）；此时 Slot 1 的 L3 数据已就绪，Idx(L4) 启动！'
+      },
+      {
+        main: 'L3_A', mainState: 'run',
+        idx: { id: 'Idx(L4)', x: 580, label: 'Idx(L4) 完成 ✓', done: true },
+        ssd: { label: 'NVMe 异步读 L4 冷块 → Slot 0', targetSlot: 0, progress: 0.5 },
+        slot0: { label: '预取 L4 中 (50%)', state: 'loading' },
+        slot1: { label: 'L3 消费中 (零等待!)', state: 'consume' },
+        arrows: [
+          { from: [690, 224], to: [682, 76], color: 'var(--success)', label: '零停顿消费!' }
+        ],
+        stalls: 0,
+        text: '【持续满载！】主干零等待消费 Slot 1 算 L3 Attention，同时 Slot 0 开始复用装载 L4。SSD 百微秒延迟被彻底藏在计算背后（空等仅 0.8%~1.7%）！'
+      }
+    ];
+
+    const M0_STEPS = [
+      {
+        main: 'L0_A', mainState: 'run', idx: null, ssd: null,
+        slot0: { label: '未启用前瞻', state: 'idle' }, slot1: { label: '—', state: 'idle' },
+        arrows: [], stalls: 0,
+        text: '【传统同层模式 m=0】L0 计算中。传统方案不在前面层提前预测，而是等到进入每一层才临时查索引、临时读 SSD。'
+      },
+      {
+        main: 'L0_M', mainState: 'run', idx: null, ssd: null,
+        slot0: { label: '未启用前瞻', state: 'idle' }, slot1: { label: '—', state: 'idle' },
+        arrows: [], stalls: 0,
+        text: '【窗口白白浪费】主干正在算 L0 MoE，此时索引器和 NVMe SSD 全都在发呆闲置，没有提前干任何活！'
+      },
+      {
+        main: 'L1_M', mainState: 'run', idx: null, ssd: null,
+        slot0: { label: '未启用前瞻', state: 'idle' }, slot1: { label: '—', state: 'idle' },
+        arrows: [], stalls: 0,
+        text: '【窗口继续浪费】L1 Attention 和 L1 MoE 都算完了，L2 需要的 KV 块依然静静躺在 NVMe SSD 里，还没开始读！'
+      },
+      {
+        main: 'L2_A', mainState: 'stall',
+        idx: { id: 'Idx(L2)', x: 492, label: 'Idx(L2) 临时算' },
+        ssd: null,
+        slot0: { label: '等待索引结果...', state: 'stall' }, slot1: { label: '—', state: 'idle' },
+        arrows: [{ from: [530, 76], to: [530, 118], color: 'var(--error)', label: '同步阻塞!' }],
+        stalls: 1,
+        text: '【红灯卡顿 #1！】到了 L2 门口才临时算 L2 索引器，整个 GPU/昇腾主干被迫停下来干等！'
+      },
+      {
+        main: 'L2_A', mainState: 'stall',
+        idx: { id: 'Idx(L2)', x: 492, label: 'Idx(L2) 完成', done: true },
+        ssd: { label: '同步阻塞读 SSD (50~150µs)...', targetSlot: 0, progress: 0.4, stall: true },
+        slot0: { label: '苦等 SSD 返回...', state: 'stall' }, slot1: { label: '—', state: 'idle' },
+        arrows: [{ from: [530, 166], to: [390, 206], color: 'var(--error)', label: '同步读盘 STALL!' }],
+        stalls: 2,
+        text: '【红灯卡顿 #2！】索引算完才发 SSD 读请求——SSD 慢于显存上千倍，GPU 继续白白空转等待（类似传统方案 23.4% 磁盘等待占比）！'
+      },
+      {
+        main: 'L2_A', mainState: 'run',
+        idx: null,
+        ssd: { label: 'L2 数据终于到了', targetSlot: 0, progress: 1.0 },
+        slot0: { label: 'L2 消费中', state: 'consume' }, slot1: { label: '—', state: 'idle' },
+        arrows: [{ from: [548, 224], to: [515, 76], color: 'var(--warning)', label: '姗姗来迟' }],
+        stalls: 2,
+        text: '【恢复计算】苦等 2 拍后 L2 终于开算，但进入 L3 时又会重复完全一样的“临时算索引 → 同步卡死等 SSD”恶性循环！'
+      }
+    ];
+
+    // Layout blocks for Lane 1 (Main Compute)
+    const LAYERS = [
+      { id: 'L0_A', x: 162, w: 74, title: 'L0 Attn', sub: '产出 x\'₀', kind: 'attn' },
+      { id: 'L0_M', x: 242, w: 80, title: 'L0 MoE', sub: '384E', kind: 'moe' },
+      { id: 'L1_A', x: 330, w: 74, title: 'L1 Attn', sub: '产出 x\'₁', kind: 'attn' },
+      { id: 'L1_M', x: 410, w: 80, title: 'L1 MoE', sub: '384E', kind: 'moe' },
+      { id: 'L2_A', x: 498, w: 74, title: 'L2 Attn', sub: '吃 Slot0', kind: 'attn' },
+      { id: 'L2_M', x: 578, w: 80, title: 'L2 MoE', sub: '384E', kind: 'moe' },
+      { id: 'L3_A', x: 666, w: 74, title: 'L3 Attn', sub: '吃 Slot1', kind: 'attn' },
+      { id: 'L3_M', x: 746, w: 60, title: 'L3 MoE', sub: '...', kind: 'moe' },
+    ];
+
+    let mode = 'm2';
+    let stepIdx = 0;
+    let playing = true;
+    let timer = null;
+
+    const svgLayer = document.getElementById('dynamic-layer');
+    const narratorEl = document.getElementById('narrator');
+    const stepPillEl = document.getElementById('step-pill');
+    const stallBadgeEl = document.getElementById('stall-badge');
+    const mainStatusEl = document.getElementById('main-status');
+    const btnPlay = document.getElementById('btn-play');
+    const btnM2 = document.getElementById('btn-m2');
+    const btnM0 = document.getElementById('btn-m0');
+
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    function render() {
+      const steps = mode === 'm2' ? M2_STEPS : M0_STEPS;
+      const st = steps[stepIdx];
+      svgLayer.innerHTML = '';
+
+      // 1. Main Compute Blocks
+      const activeIndex = LAYERS.findIndex(l => l.id === st.main);
+      LAYERS.forEach((b, idx) => {
+        const isActive = b.id === st.main;
+        const isPast = idx < activeIndex;
+        let fill = 'var(--background)';
+        let stroke = 'var(--card-border)';
+        let textCol = 'var(--muted-foreground)';
+
+        if (isActive) {
+          fill = st.mainState === 'stall' ? 'var(--error)' : 'var(--primary)';
+          stroke = fill;
+          textCol = 'var(--primary-foreground)';
+        } else if (isPast) {
+          fill = 'var(--content)';
+          stroke = 'var(--border)';
+          textCol = 'var(--foreground)';
+        }
+
+        const r = el('rect', {
+          x: b.x, y: 18, width: b.w, height: 58, rx: 6,
+          fill, stroke, 'stroke-width': isActive ? 2 : 1,
+          class: isActive ? 'pulse-ring' : ''
+        });
+        svgLayer.appendChild(r);
+
+        svgLayer.appendChild(el('text', {
+          x: b.x + b.w / 2, y: 42, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: textCol
+        }, b.title));
+
+        svgLayer.appendChild(el('text', {
+          x: b.x + b.w / 2, y: 62, 'text-anchor': 'middle',
+          'font-size': 12, fill: isActive ? textCol : 'var(--muted-foreground)'
+        }, isActive && st.mainState === 'stall' ? 'STALL!' : b.sub));
+      });
+
+      // Main status indicator
+      if (st.mainState === 'stall') {
+        mainStatusEl.textContent = '● 阻塞等待!';
+        mainStatusEl.setAttribute('fill', 'var(--error)');
+      } else {
+        mainStatusEl.textContent = '● 满载运行';
+        mainStatusEl.setAttribute('fill', 'var(--success)');
+      }
+
+      // 2. Indexer Block (Lane 2)
+      if (st.idx) {
+        const ix = st.idx.x;
+        const iw = 152;
+        const fill = st.idx.done ? 'var(--success)' : 'var(--chart-4)';
+        svgLayer.appendChild(el('rect', {
+          x: ix, y: 118, width: iw, height: 48, rx: 6,
+          fill, opacity: st.idx.done ? '0.2' : '0.22',
+          stroke: fill, 'stroke-width': 2,
+          class: st.idx.done ? '' : 'pulse-ring'
+        }));
+        svgLayer.appendChild(el('text', {
+          x: ix + iw / 2, y: 147, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+        }, st.idx.label));
+      } else {
+        svgLayer.appendChild(el('text', {
+          x: 470, y: 147, 'text-anchor': 'middle',
+          'font-size': 12, fill: 'var(--muted-foreground)'
+        }, mode === 'm2' ? '等待 L0 Attn 产出 x\'₀ 触发前瞻索引...' : '（传统模式：未提前触发，索引器闲置中）'));
+      }
+
+      // 3. Lane 3: NVMe SSD Box (left) + Transfer Bar + 2-Slot Ring Buffer (right)
+      // NVMe SSD Box
+      const ssdActive = !!st.ssd;
+      const ssdColor = st.ssd?.stall ? 'var(--error)' : 'var(--success)';
+      svgLayer.appendChild(el('rect', {
+        x: 164, y: 204, width: 256, height: 78, rx: 8,
+        fill: ssdActive ? ssdColor : 'var(--background)',
+        'fill-opacity': ssdActive ? '0.14' : '1',
+        stroke: ssdActive ? ssdColor : 'var(--card-border)',
+        'stroke-width': ssdActive ? 2 : 1
+      }));
+      svgLayer.appendChild(el('text', {
+        x: 292, y: 229, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+      }, 'NVMe SSD 池 (4 KiB 冷 KV 块)'));
+      svgLayer.appendChild(el('text', {
+        x: 292, y: 253, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': ssdActive ? 700 : 400,
+        fill: ssdActive ? ssdColor : 'var(--muted-foreground)'
+      }, st.ssd ? st.ssd.label : '待机（每块 16 tok × 256d = 4 KiB）'));
+
+      // Progress bar inside SSD box
+      if (st.ssd) {
+        svgLayer.appendChild(el('rect', {
+          x: 184, y: 264, width: 216, height: 8, rx: 4,
+          fill: 'var(--card-border)'
+        }));
+        svgLayer.appendChild(el('rect', {
+          x: 184, y: 264, width: Math.round(216 * st.ssd.progress), height: 8, rx: 4,
+          fill: ssdColor
+        }));
+      }
+
+      // Animated Transfer Bus from SSD -> Ring Buffer
+      const busStroke = ssdActive ? ssdColor : 'var(--card-border)';
+      svgLayer.appendChild(el('line', {
+        x1: 422, y1: 243, x2: 472, y2: 243,
+        stroke: busStroke, 'stroke-width': ssdActive ? 3 : 1.5,
+        class: ssdActive && st.ssd.progress < 1 ? 'flow-dash' : ''
+      }));
+      svgLayer.appendChild(el('polygon', {
+        points: '472,237 482,243 472,249', fill: busStroke
+      }));
+
+      // HBM 2-Slot Ring Buffer
+      function drawSlot(x, title, slot) {
+        const map = {
+          idle:    { bg: 'var(--background)', bd: 'var(--card-border)', fg: 'var(--muted-foreground)' },
+          loading: { bg: 'var(--chart-2)',    bd: 'var(--chart-2)',     fg: 'var(--foreground)' },
+          ready:   { bg: 'var(--success)',    bd: 'var(--success)',     fg: 'var(--success)' },
+          consume: { bg: 'var(--primary)',    bd: 'var(--primary)',     fg: 'var(--primary)' },
+          stall:   { bg: 'var(--error)',      bd: 'var(--error)',       fg: 'var(--error)' },
+        }[slot.state];
+
+        svgLayer.appendChild(el('rect', {
+          x, y: 204, width: 152, height: 78, rx: 8,
+          fill: map.bg, 'fill-opacity': slot.state === 'idle' ? '1' : '0.15',
+          stroke: map.bd, 'stroke-width': slot.state === 'idle' ? 1 : 2,
+          class: (slot.state === 'loading' || slot.state === 'stall') ? 'pulse-ring' : ''
+        }));
+        svgLayer.appendChild(el('text', {
+          x: x + 76, y: 230, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+        }, title));
+        svgLayer.appendChild(el('text', {
+          x: x + 76, y: 256, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: map.fg
+        }, slot.label));
+      }
+
+      drawSlot(486, 'HBM Slot 0 (偶)', st.slot0);
+      drawSlot(650, 'HBM Slot 1 (奇)', st.slot1);
+
+      // 4. Signal Arrows between lanes
+      st.arrows.forEach((a) => {
+        const [x1, y1] = a.from;
+        const [x2, y2] = a.to;
+        svgLayer.appendChild(el('line', {
+          x1, y1, x2, y2, stroke: a.color, 'stroke-width': 2.5, class: 'flow-dash'
+        }));
+        svgLayer.appendChild(el('circle', { cx: x2, cy: y2, r: 4, fill: a.color }));
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        svgLayer.appendChild(el('rect', {
+          x: mx - 42, y: my - 11, width: 84, height: 20, rx: 4,
+          fill: 'var(--card)', stroke: a.color, 'stroke-width': 1
+        }));
+        svgLayer.appendChild(el('text', {
+          x: mx, y: my + 3, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: a.color
+        }, a.label));
+      });
+
+      // Update UI controls & narrator
+      stepPillEl.textContent = `Step ${stepIdx + 1}/${steps.length}`;
+      narratorEl.textContent = st.text;
+      if (st.stalls > 0) {
+        stallBadgeEl.textContent = `空等: ${st.stalls} 拍 (卡顿!)`;
+        stallBadgeEl.style.color = 'var(--error)';
+      } else {
+        stallBadgeEl.textContent = '空等: 0 拍 (流畅)';
+        stallBadgeEl.style.color = 'var(--success)';
+      }
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      stepIdx = 0;
+      if (mode === 'm2') {
+        btnM2.className = 'px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+        btnM0.className = 'px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--card)] text-[var(--muted-foreground)]';
+      } else {
+        btnM0.className = 'px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--error)] text-[var(--primary-foreground)]';
+        btnM2.className = 'px-2.5 py-1 font-medium cursor-pointer transition-colors bg-[var(--card)] text-[var(--muted-foreground)]';
+      }
+      render();
+    }
+
+    function startLoop() {
+      stopLoop();
+      timer = setInterval(() => {
+        const steps = mode === 'm2' ? M2_STEPS : M0_STEPS;
+        stepIdx = (stepIdx + 1) % steps.length;
+        render();
+      }, 2400);
+    }
+
+    function stopLoop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    btnM2.onclick = () => { setMode('m2'); if (playing) startLoop(); };
+    btnM0.onclick = () => { setMode('m0'); if (playing) startLoop(); };
+    btnPlay.onclick = () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? '暂停' : '播放';
+      if (playing) startLoop(); else stopLoop();
+    };
+    btnPrev.onclick = () => {
+      playing = false; btnPlay.textContent = '播放'; stopLoop();
+      const steps = mode === 'm2' ? M2_STEPS : M0_STEPS;
+      stepIdx = (stepIdx - 1 + steps.length) % steps.length;
+      render();
+    };
+    btnNext.onclick = () => {
+      playing = false; btnPlay.textContent = '播放'; stopLoop();
+      const steps = mode === 'm2' ? M2_STEPS : M0_STEPS;
+      stepIdx = (stepIdx + 1) % steps.length;
+      render();
+    };
+    btnReset.onclick = () => {
+      stepIdx = 0; render();
+      if (playing) startLoop();
+    };
+
+    render();
+    startLoop();
+  </script>
+</body>
+</html>

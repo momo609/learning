@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MiniMax-M4 动画 5：专用索引器设备剥离 (Indexer Disaggregation)</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    /* Offline utility fallbacks if Tailwind CDN is blocked */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pulse { animation: pI 1.05s ease-in-out infinite; }
+    @keyframes pI { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .flow { stroke-dasharray: 6 5; animation: fI 0.65s linear infinite; }
+    @keyframes fI { to { stroke-dashoffset: -11; } }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MiniMax-M4 动画 5：专用索引器设备剥离 (Indexer Disaggregation)</h2>
+    <!-- Single Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+        <button id="m-disagg" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          M4 专用索引卡剥离 (-10% 延迟)
+        </button>
+        <button id="m-coloc" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+          传统同卡耦合对比
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="b-play" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">暂停</button>
+        <button id="b-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">◀</button>
+        <button id="b-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">▶</button>
+        <span id="lat-badge" class="ml-1 px-2 py-1 rounded font-mono font-semibold text-xs bg-[var(--card)] border border-[var(--card-border)]">
+          主干气泡: 0 µs
+        </span>
+      </div>
+    </div>
+
+    <!-- Animated Supernode Topology + Timeline -->
+    <div class="w-full overflow-x-auto">
+      <svg viewBox="0 0 820 294" class="w-full min-w-[640px] h-auto block select-none">
+        <g id="stage"></g>
+      </svg>
+    </div>
+
+    <!-- Narrator -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="pill" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Step 1/4</span>
+      <div id="narr" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    const DISAGG_STEPS = [
+      {
+        main: 'L(n-2) Attn 产出 x\'_{n-2}', mainState: 'run',
+        link: 'push', linkText: 'Async Push x\'_{n-2} (极小残差切片) ➔',
+        idx: '接收残差流，准备打分', idxState: 'active',
+        tlProgress: 1, bubble: false,
+        text: '【Step 1 · 异步推送极小残差】昇腾 950DT / 真武 M890 超节点卡间带宽极宽！主干卡算完 L(n-2) Attn，立刻异步把极小的残差向量 x\'_{n-2} 推给专用索引卡，主干自己零停顿继续往前跑！'
+      },
+      {
+        main: '满载执行 L(n-2) MoE (无任何抢占!)', mainState: 'run',
+        link: 'idle', linkText: '主干与专卡 100% 物理并行',
+        idx: '🔥 专卡并行跑 1M 索引打分 + Top-128', idxState: 'hot',
+        tlProgress: 2, bubble: false,
+        text: '【Step 2 · 算力与显存彻底解耦】主干卡 100% 算力全给 384E MoE，不再被 1M 上下文索引排序抢占 Cube/AIV 和 HBM；专用索引卡组独立存放 4× 压缩索引池并全速打分！'
+      },
+      {
+        main: '满载执行 L(n-1) Attn + MoE', mainState: 'run',
+        link: 'pull', linkText: '⬅ 回传 Top-128 ID (仅 512 B!) + 触发 SSD',
+        idx: '产出 Top-128 ID → 直联触发 MFlashKV ✓', idxState: 'done',
+        tlProgress: 3, bubble: false,
+        text: '【Step 3 · 极低通信代价回传】Top-128 块 ID 仅 128×4B = 512 字节！专卡毫秒间回传给主干卡并联动触发 MFlashKV 预取，整个过程通信量微乎其微！'
+      },
+      {
+        main: '零气泡进入 L(n) MSA2 Attn ✓', mainState: 'done',
+        link: 'done', linkText: '端到端延迟 -10%  |  吞吐损失 < 2%',
+        idx: '已开始处理下一层 L(n+1) 索引...', idxState: 'active',
+        tlProgress: 4, bubble: false,
+        text: '【Step 4 · 帕累托最优交换】在 100 tok/s/user 严苛 SLA 下，拿极少量卡做专用索引池，换来主干卡零气泡运行——端到端延迟直降 ~10%，而整群吞吐损失 < 2%！'
+      }
+    ];
+
+    const COLOC_STEPS = [
+      {
+        main: 'L(n-2) Attn 完成', mainState: 'run',
+        link: 'none', linkText: '（同卡模式：无专用索引卡）',
+        idx: '挤在同一张主干卡上', idxState: 'idle',
+        tlProgress: 1, bubble: false,
+        text: '【同卡耦合 #1】所有卡既是主干卡又要跑 1M 上下文索引器，还要在紧张的 HBM 里同时塞权重、热 KV 和 4× 压缩索引。'
+      },
+      {
+        main: '⏸ 主干 MoE 被迫让路/抢核!', mainState: 'stall',
+        link: 'none', linkText: 'Cube / AIV / HBM 带宽激烈争抢',
+        idx: '🔥 在主干卡上硬算 1M 索引 + Top-128', idxState: 'stall',
+        tlProgress: 2, bubble: true,
+        text: '【同卡耦合 #2 · 算力争抢气泡！】在 1M 上下文下，索引器打分与 Top-128 排序直接和 MoE 抢占同一张卡的 AICore/AIV 与显存带宽，在关键路径上撕开明显延迟气泡！'
+      },
+      {
+        main: 'L(n-1) Attn + MoE (再次被索引器挤占!)', mainState: 'stall',
+        link: 'none', linkText: '每层重复引入控制流同步毛刺',
+        idx: '🔥 紧接着又要抢卡算下一层索引', idxState: 'stall',
+        tlProgress: 3, bubble: true,
+        text: '【同卡耦合 #3 · 68 层累积延迟】每一层都被索引排序拖慢一点，68 层累加下来导致单用户 TPOT 明显抬升，拖累 100 tok/s/user SLA！'
+      },
+      {
+        main: '延迟偏高 (+10% 额外耗时)', mainState: 'stall',
+        link: 'none', linkText: 'HBM 也被索引缓存挤占，限制并发度',
+        idx: '同卡瓶颈显现', idxState: 'stall',
+        tlProgress: 4, bubble: true,
+        text: '【同卡耦合结论】相比之下，超节点高速互联让“专卡专干”的通信代价几乎为零，是冲刺极限低延迟时的绝佳拓扑升级！'
+      }
+    ];
+
+    let mode = 'disagg';
+    let step = 0;
+    let playing = true;
+    let timer = null;
+
+    const stage = document.getElementById('stage');
+    const narr = document.getElementById('narr');
+    const pill = document.getElementById('pill');
+    const latBadge = document.getElementById('lat-badge');
+    const bDis = document.getElementById('m-disagg');
+    const bCol = document.getElementById('m-coloc');
+    const bPlay = document.getElementById('b-play');
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function render() {
+      const steps = mode === 'disagg' ? DISAGG_STEPS : COLOC_STEPS;
+      const st = steps[step];
+      stage.innerHTML = '';
+      const isDis = mode === 'disagg';
+
+      // ---------- Top Topology Area (y = 10..178) ----------
+      // Left: Main Compute Mesh
+      const mCol = st.mainState === 'stall' ? 'var(--error)' : (st.mainState === 'done' ? 'var(--success)' : 'var(--primary)');
+      stage.appendChild(el('rect', {
+        x: 12, y: 12, width: 286, height: 164, rx: 10,
+        fill: mCol, 'fill-opacity': '0.11', stroke: mCol, 'stroke-width': 2,
+        class: st.mainState === 'stall' ? 'pulse' : ''
+      }));
+      stage.appendChild(el('text', { x: 155, y: 36, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)' },
+        isDis ? '主干计算卡组 (Main Compute Mesh)' : '单一同构卡组 (主干 + 索引混部)'));
+      stage.appendChild(el('text', { x: 155, y: 60, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: mCol }, st.main));
+
+      // Mini chip icons inside Main Mesh
+      for (let c = 0; c < 4; c++) {
+        const cx = 32 + c * 64;
+        stage.appendChild(el('rect', {
+          x: cx, y: 78, width: 54, height: 42, rx: 6,
+          fill: 'var(--card)', stroke: mCol, 'stroke-width': 1.2
+        }));
+        stage.appendChild(el('text', { x: cx + 27, y: 103, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)' }, `NPU${c}`));
+      }
+      stage.appendChild(el('text', { x: 155, y: 146, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)' },
+        isDis ? 'HBM 专注存权重 + 热块 + 预取槽' : 'HBM 同时硬塞权重 + KV + 索引缓存'));
+      stage.appendChild(el('text', { x: 155, y: 165, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: mCol },
+        isDis ? 'Cube 满载 · 零索引干扰 ✓' : 'Cube/AIV 激烈争抢 ⛔'));
+
+      // Center: Supernode Interconnect Bridge
+      const linkCol = st.link === 'push' ? 'var(--primary)' : (st.link === 'pull' || st.link === 'done' ? 'var(--success)' : 'var(--card-border)');
+      stage.appendChild(el('rect', {
+        x: 314, y: 42, width: 204, height: 104, rx: 8,
+        fill: 'var(--card)', stroke: linkCol, 'stroke-width': isDis ? 1.5 : 1,
+        'stroke-dasharray': isDis ? '' : '4 4'
+      }));
+      stage.appendChild(el('text', { x: 416, y: 66, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)' },
+        '超节点高速互联 (HCCS)'));
+
+      if (st.link === 'push') {
+        stage.appendChild(el('line', { x1: 300, y1: 96, x2: 530, y2: 96, stroke: 'var(--primary)', 'stroke-width': 3, class: 'flow' }));
+        stage.appendChild(el('polygon', { points: '528,90 538,96 528,102', fill: 'var(--primary)' }));
+      } else if (st.link === 'pull') {
+        stage.appendChild(el('line', { x1: 532, y1: 96, x2: 302, y2: 96, stroke: 'var(--success)', 'stroke-width': 3, class: 'flow' }));
+        stage.appendChild(el('polygon', { points: '306,90 296,96 306,102', fill: 'var(--success)' }));
+      }
+
+      stage.appendChild(el('text', {
+        x: 416, y: 126, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
+        fill: isDis ? linkCol : 'var(--muted-foreground)'
+      }, st.linkText));
+
+      // Right: Dedicated Indexer Mesh
+      const iCol = st.idxState === 'stall' ? 'var(--error)' : (st.idxState === 'done' ? 'var(--success)' : (st.idxState === 'hot' || st.idxState === 'active' ? 'var(--chart-4)' : 'var(--card-border)'));
+      stage.appendChild(el('rect', {
+        x: 534, y: 12, width: 274, height: 164, rx: 10,
+        fill: isDis ? iCol : 'var(--background)',
+        'fill-opacity': isDis ? '0.12' : '0.6',
+        stroke: isDis ? iCol : 'var(--card-border)',
+        'stroke-width': isDis ? 2 : 1,
+        'stroke-dasharray': isDis ? '' : '5 4',
+        class: (isDis && (st.idxState === 'hot' || st.idxState === 'active')) ? 'pulse' : ''
+      }));
+      stage.appendChild(el('text', { x: 671, y: 36, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: isDis ? 'var(--foreground)' : 'var(--muted-foreground)' },
+        isDis ? '专用索引卡组 (少量独立芯片)' : '（未启用独立索引卡组）'));
+      stage.appendChild(el('text', { x: 671, y: 60, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: iCol }, st.idx));
+
+      // Mini dedicated indexer chips
+      for (let c = 0; c < 2; c++) {
+        const cx = 594 + c * 84;
+        stage.appendChild(el('rect', {
+          x: cx, y: 78, width: 70, height: 42, rx: 6,
+          fill: 'var(--card)', stroke: isDis ? iCol : 'var(--card-border)', 'stroke-width': 1.2
+        }));
+        stage.appendChild(el('text', { x: cx + 35, y: 103, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: isDis ? iCol : 'var(--muted-foreground)' }, `Idx#${c}`));
+      }
+      stage.appendChild(el('text', { x: 671, y: 146, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)' },
+        isDis ? '专存 4× 压缩索引 + Exp-Free Top-128' : '算力与显存全挤在主干卡上'));
+      stage.appendChild(el('text', { x: 671, y: 165, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: isDis ? 'var(--success)' : 'var(--error)' },
+        isDis ? '仅占极小算力比例 (吞吐损 <2%)' : '关键路径延迟增加 ~10%'));
+
+      // ---------- Bottom Timeline Comparison Strip (y = 194..284) ----------
+      stage.appendChild(el('rect', {
+        x: 12, y: 194, width: 796, height: 90, rx: 8,
+        fill: 'var(--card)', stroke: 'var(--card-border)', 'stroke-width': 1
+      }));
+      stage.appendChild(el('text', { x: 26, y: 217, 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)' },
+        isDis ? '主干卡时间轴（剥离后：紧凑无缝、总耗时 -10% ✓）：' : '主干卡时间轴（同卡耦合：每层被索引器撕出红色气泡 ⛔）：'));
+
+      const segs = isDis
+        ? [
+            { x: 26, w: 120, t: 'L(n-2) Attn', c: 'var(--primary)' },
+            { x: 152, w: 180, t: 'L(n-2) MoE (满载)', c: 'var(--success)' },
+            { x: 338, w: 205, t: 'L(n-1) Attn+MoE', c: 'var(--primary)' },
+            { x: 549, w: 130, t: 'L(n) Attn ✓', c: 'var(--success)' },
+          ]
+        : [
+            { x: 26, w: 115, t: 'L(n-2) Attn', c: 'var(--primary)' },
+            { x: 147, w: 85, t: 'Idx 抢核!', c: 'var(--error)' },
+            { x: 238, w: 170, t: 'L(n-2) MoE', c: 'var(--warning)' },
+            { x: 414, w: 85, t: 'Idx 抢核!', c: 'var(--error)' },
+            { x: 505, w: 190, t: 'L(n-1) Attn+MoE', c: 'var(--warning)' },
+            { x: 701, w: 94, t: 'L(n) 变慢', c: 'var(--error)' },
+          ];
+
+      segs.forEach((sg, idx) => {
+        const active = idx < (isDis ? st.tlProgress : Math.min(segs.length, st.tlProgress * 2));
+        stage.appendChild(el('rect', {
+          x: sg.x, y: 230, width: sg.w, height: 40, rx: 5,
+          fill: active ? sg.c : 'var(--background)',
+          'fill-opacity': active ? '0.88' : '1',
+          stroke: sg.c, 'stroke-width': 1.2
+        }));
+        stage.appendChild(el('text', {
+          x: sg.x + sg.w / 2, y: 254, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
+          fill: active ? 'var(--primary-foreground)' : 'var(--muted-foreground)'
+        }, sg.t));
+      });
+
+      if (isDis && st.tlProgress === 4) {
+        stage.appendChild(el('rect', {
+          x: 688, y: 230, width: 108, height: 40, rx: 5,
+          fill: 'var(--success)', 'fill-opacity': '0.16', stroke: 'var(--success)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
+        }));
+        stage.appendChild(el('text', {
+          x: 742, y: 254, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--success)'
+        }, '省出 10% 时间!'));
+      }
+
+      pill.textContent = `Step ${step + 1}/${steps.length}`;
+      narr.textContent = st.text;
+      if (isDis) {
+        latBadge.textContent = '主干气泡: 0 µs (-10% 延迟)';
+        latBadge.style.color = 'var(--success)';
+      } else {
+        latBadge.textContent = st.bubble ? '主干被挤占: 严重气泡!' : '同卡耦合 (+10% 耗时)';
+        latBadge.style.color = 'var(--error)';
+      }
+    }
+
+    function setMode(m) {
+      mode = m; step = 0;
+      if (m === 'disagg') {
+        bDis.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bCol.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      } else {
+        bCol.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]';
+        bDis.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      }
+      render();
+    }
+
+    function start() { stop(); timer = setInterval(() => { step = (step + 1) % 4; render(); }, 2500); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    bDis.onclick = () => { setMode('disagg'); if (playing) start(); };
+    bCol.onclick = () => { setMode('coloc'); if (playing) start(); };
+    bPlay.onclick = () => { playing = !playing; bPlay.textContent = playing ? '暂停' : '播放'; playing ? start() : stop(); };
+    document.getElementById('b-prev').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); step = (step + 3) % 4; render(); };
+    document.getElementById('b-next').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); step = (step + 1) % 4; render(); };
+
+    render();
+    start();
+  </script>
+</body>
+</html>
