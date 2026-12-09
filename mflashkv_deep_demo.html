@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MFlashKV 全景演示：16.2µs 单边协议 / PD 分离 / 并发实测图</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pulse { animation: pm 1.05s ease-in-out infinite; }
+    @keyframes pm { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .flow { stroke-dasharray: 6 5; animation: fm 0.65s linear infinite; }
+    @keyframes fm { to { stroke-dashoffset: -11; } }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MFlashKV 全景演示：16.2µs 单边协议 / PD 分离 / 并发实测图</h2>
+    <!-- Single Compact Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+        <button id="v-proto" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          ① 16.2µs 单边提交协议
+        </button>
+        <button id="v-pd" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+          ② PD分离 × 共享SSD池
+        </button>
+        <button id="v-bench" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+          ③ 768/1152并发实测图
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="b-hw" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">
+          后端: NVIDIA Hopper
+        </button>
+        <button id="b-play" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer">暂停</button>
+        <button id="b-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">◀</button>
+        <button id="b-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] cursor-pointer">▶</button>
+      </div>
+    </div>
+
+    <!-- Animated SVG Stage -->
+    <div class="w-full overflow-x-auto">
+      <svg viewBox="0 0 820 296" class="w-full min-w-[640px] h-auto block select-none">
+        <g id="stage"></g>
+      </svg>
+    </div>
+
+    <!-- Narrator -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="pill" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Step 1/5</span>
+      <div id="narr" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    let view = 'proto';   // 'proto' | 'pd' | 'bench'
+    let hw = 'nvidia';    // 'nvidia' | 'ascend'
+    let step = 0;
+    let playing = true;
+    let timer = null;
+
+    const stage = document.getElementById('stage');
+    const narr = document.getElementById('narr');
+    const pill = document.getElementById('pill');
+    const bProto = document.getElementById('v-proto');
+    const bPd = document.getElementById('v-pd');
+    const bBench = document.getElementById('v-bench');
+    const bHw = document.getElementById('b-hw');
+    const bPlay = document.getElementById('b-play');
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function box(x, y, w, h, title, sub, col, hot, extra = null) {
+      stage.appendChild(el('rect', {
+        x, y, width: w, height: h, rx: 8,
+        fill: hot ? col : 'var(--card)', 'fill-opacity': hot ? '0.13' : '1',
+        stroke: hot ? col : 'var(--card-border)', 'stroke-width': hot ? 2 : 1.1,
+        class: hot ? 'pulse' : ''
+      }));
+      stage.appendChild(el('text', {
+        x: x + w / 2, y: y + 24, 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': 700, fill: hot ? col : 'var(--foreground)'
+      }, title));
+      if (sub) {
+        stage.appendChild(el('text', {
+          x: x + w / 2, y: y + 45, 'text-anchor': 'middle',
+          'font-size': 12, fill: 'var(--muted-foreground)'
+        }, sub));
+      }
+      if (extra) {
+        stage.appendChild(el('rect', {
+          x: x + 12, y: y + 60, width: w - 24, height: h - 72, rx: 6,
+          fill: 'var(--background)', stroke: extra.col, 'stroke-width': 1.1
+        }));
+        stage.appendChild(el('text', {
+          x: x + w / 2, y: y + 60 + (h - 72) / 2 + 4, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: extra.col
+        }, extra.txt));
+      }
+    }
+
+    function arrow(pts, col, lbl) {
+      stage.appendChild(el('polyline', {
+        points: pts.map(p => p.join(',')).join(' '),
+        fill: 'none', stroke: col, 'stroke-width': 2.8, class: 'flow'
+      }));
+      const last = pts[pts.length - 1];
+      stage.appendChild(el('circle', { cx: last[0], cy: last[1], r: 4.5, fill: col }));
+      let mx = (pts[0][0] + last[0]) / 2, my = (pts[0][1] + last[1]) / 2;
+      if (pts.length === 4) { mx = (pts[1][0] + pts[2][0]) / 2; my = pts[1][1]; }
+      const lw = Math.max(112, lbl.length * 10.5 + 16);
+      stage.appendChild(el('rect', {
+        x: mx - lw / 2, y: my - 12, width: lw, height: 22, rx: 5,
+        fill: 'var(--card)', stroke: col, 'stroke-width': 1.2
+      }));
+      stage.appendChild(el('text', {
+        x: mx, y: my + 3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: col
+      }, lbl));
+    }
+
+    // ==================== VIEW 1: 16.2us WIRE PROTOCOL ====================
+    function renderProto() {
+      const isNv = hw === 'nvidia';
+      const accName = isNv ? 'NVIDIA Hopper+ GPU' : '华为昇腾 950DT NPU';
+      const kernName = isNv ? 'CUDA Graph Issue/Finish 核' : 'Ascend AIV 向量驱动核';
+      const fabName = isNv ? 'DOCA 3.4 GPUNetIO + RoCEv2' : '昇腾 UDMA + URMA 通道';
+
+      // Top status strip: Host CPU sleeping
+      box(282, 8, 256, 56, 'Host CPU (mflashkv_target.ko)', '💤 启动期映射后 0% 参与', 'var(--muted-foreground)', false);
+
+      // Left: Accelerator
+      const accHot = step === 0 || step === 1 || step === 2 || step === 4;
+      const accCol = step === 4 ? 'var(--success)' : 'var(--primary)';
+      box(14, 96, 224, 186, accName, kernName, accCol, accHot, {
+        col: step >= 3 ? 'var(--success)' : 'var(--primary)',
+        txt: step === 0 ? '构造 64B NVMe SQE'
+           : step === 1 ? '发 8B 保序回读防乱序'
+           : step === 2 ? '单边写 SQ-Tail Doorbell'
+           : step === 3 ? 'HBM 槽零拷贝收 4 KiB!'
+           : 'Finish 核收割 CQ ✓'
+      });
+
+      // Center: Fabric + Mapped NVMe Queues
+      const qHot = step <= 2 || step === 4;
+      const qCol = step === 1 ? 'var(--warning)' : (step === 2 ? 'var(--chart-4)' : (step === 4 ? 'var(--success)' : 'var(--primary)'));
+      box(288, 96, 244, 186, '远端/本地 NVMe 映射队列', fabName, qCol, qHot, {
+        col: qCol,
+        txt: step === 0 ? 'SQ 写入 64B 描述符'
+           : step === 1 ? '8B Readback 保序屏障!'
+           : step === 2 ? '🔔 Fenced Doorbell (16.2µs)'
+           : step === 3 ? 'CQ 写入完成条目'
+           : '🔔 更新 CQ-Head 门铃 ✓'
+      });
+
+      // Right: NVMe Controller + 4KiB Flash
+      const ssdHot = step === 2 || step === 3;
+      const ssdCol = step === 3 ? 'var(--success)' : 'var(--chart-4)';
+      box(582, 96, 224, 186, 'NVMe SSD 控制器 & 裸盘', '独占裸盘 · 绕过 Linux VFS', ssdCol, ssdHot, {
+        col: ssdHot ? ssdCol : 'var(--muted-foreground)',
+        txt: step === 3 ? '⚡ 4 KiB 页零读放大 DMA' : '16 tok × 256d = 4,096 B'
+      });
+
+      if (step === 0) arrow([[238, 172], [288, 172]], 'var(--primary)', '① 单边写 64B SQE');
+      if (step === 1) arrow([[288, 198], [238, 198]], 'var(--warning)', '② 8B 保序回读 (防 PCIe 乱序)');
+      if (step === 2) {
+        arrow([[238, 224], [288, 224]], 'var(--chart-4)', '③ Fenced SQ-Tail 门铃');
+        arrow([[532, 196], [582, 196]], 'var(--chart-4)', '触发读盘');
+      }
+      if (step === 3) {
+        arrow([[694, 96], [694, 76], [126, 76], [126, 96]], 'var(--success)', '④ 4 KiB 数据零拷贝直写 HBM 预取槽!');
+        arrow([[582, 190], [532, 190]], 'var(--success)', '写 CQ');
+      }
+      if (step === 4) arrow([[288, 200], [238, 200]], 'var(--success)', '⑤ Finish 核轮询/收割 CQ ✓');
+
+      const texts = [
+        `【Step 1/5 · 构造并单边写入 64B SQE】${accName} 的 ${kernName} 直接在设备侧拼装标准 64 字节 NVMe 读描述符，经 ${fabName} 单边写入目标 SQ 提交队列，全程零 CPU！`,
+        '【Step 2/5 · 8-Byte 保序回读（极精妙硬件细节！）】PCIe/RDMA 网络可能发生写乱序——为防门铃比 SQE 描述符先到，MFlashKV 紧跟一笔 8 字节 Ordering Readback 强制刷出前序写入可见性！',
+        '【Step 3/5 · Fenced SQ-Tail Doorbell（仅 ~16.2 µs）】保序完成后立即单边敲响 SQ-Tail Doorbell 唤醒 NVMe 控制器！整套提交链直接嵌入 CUDA/ACL Graph，单次提交耗时低至 ~16.2 µs！',
+        '【Step 4/5 · 4 KiB 零拷贝 DMA/RDMA 直写 HBM】NVMe 控制器读取 1 个 4 KiB 物理页（16 tok × 256d FP8，读放大=1.0），彻底绕过 Host 内存直接落入 HBM 预取槽，同时主干继续算 MoE！',
+        '【Step 5/5 · Finish 核收割 CQ-Head】Layer n Attention 开始前，设备端 Finish Kernel 校验 CQ 完成标志并推进 CQ-Head 门铃，零拷贝无缝进入 MSA2 计算！'
+      ];
+      pill.textContent = `协议 Step ${step + 1}/5`;
+      narr.textContent = texts[step];
+    }
+
+    // ==================== VIEW 2: PD DISAGGREGATION + SHARED SSD POOL ====================
+    function renderPd() {
+      const s4 = step % 4;
+      // Prefill Node (Top-Left)
+      box(14, 16, 236, 118, 'Prefill 集群 (计算密集)', '计算长 Prompt 114k+ 上下文', 'var(--primary)', s4 === 0, {
+        col: 'var(--primary)', txt: s4 === 0 ? '满 16-tok 块异步刷盘!' : '持续产出 4 KiB 满块'
+      });
+
+      // Global Shared NVMe SSD Pool (Center)
+      box(294, 16, 232, 264, '全局共享 NVMe SSD 池', '~$1.25/GB · 消除前缀重复!', 'var(--success)', s4 === 0 || s4 === 2, {
+        col: 'var(--success)',
+        txt: s4 === 0 ? '写入冷块 (所有节点共享)'
+           : s4 === 1 ? '全群唯一 Prefix · 无调度倾斜'
+           : s4 === 2 ? '多 Decode 节点并行 4KiB 拉取'
+           : '1,152 并发反超本地 DRAM!'
+      });
+
+      // Decode Nodes (Right: 2 nodes)
+      box(570, 16, 236, 122, 'Decode 节点 A (MSA2)', 'HBM 仅存 4× 索引 + 热块', 'var(--chart-2)', s4 === 1 || s4 === 2 || s4 === 3, {
+        col: s4 === 3 ? 'var(--success)' : 'var(--chart-2)',
+        txt: s4 === 1 ? 'L(n-2) 触发 2 层前瞻' : s4 === 2 ? '异步拉取 Miss 4KiB 块' : s4 === 3 ? 'L(n) 零等待消费 ✓' : '高并发会话 1..576'
+      });
+      box(570, 158, 236, 122, 'Decode 节点 B (MSA2)', '无需本地存全量前缀副本!', 'var(--chart-4)', s4 === 2 || s4 === 3, {
+        col: 'var(--chart-4)',
+        txt: s4 === 2 ? '共享同一套 Prefix SSD 块!' : '高并发会话 577..1152'
+      });
+
+      // Bottom-Left: Why Shared SSD beats Local DRAM card
+      box(14, 154, 236, 126, '为何反超节点本地 DRAM？', '1,152 并发: 47.6K tok/s!', 'var(--warning)', s4 === 3, {
+        col: 'var(--warning)', txt: '无节点间 Prefix 冗余 + 无倾斜'
+      });
+
+      if (s4 === 0) arrow([[250, 76], [294, 76]], 'var(--primary)', 'D2S 写 4 KiB');
+      if (s4 === 1) arrow([[570, 76], [526, 76]], 'var(--chart-2)', '2-Layer Lookahead');
+      if (s4 === 2) {
+        arrow([[526, 98], [570, 98]], 'var(--success)', 'RoCEv2 4KiB');
+        arrow([[526, 218], [570, 218]], 'var(--success)', '共享读取');
+      }
+
+      const texts = [
+        '【PD 分离 #1 · Prefill 异步写入共享 SSD】Prefill 节点算完 114k+ 长上下文后，直接把定型的 16-token（4 KiB）冷 KV 块写入全局共享 NVMe SSD 池，彻底解放 Decode 端 HBM！',
+        '【PD 分离 #2 · 全局池化消除 Prefix 重复】传统本地 DRAM 卸载必须在每个节点重复缓存相同的系统提示词/代码仓 Prefix，还容易因调度不均导致单节点内存打爆；全局共享 SSD 池只存一份！',
+        '【PD 分离 #3 · 多 Decode 节点按需稀疏流式读取】Decode 节点 A/B 各自通过 MSA2 2 层前瞻提前发 4 KiB 异步读，仅拉取 Top-128 命中的冷块，网络与 SSD 带宽利用率拉满！',
+        '【PD 分离 #4 · 1,152 并发反超本地 DRAM】正因消除了“单节点 Prefix 冗余拷贝”和“调度倾斜”，共享 SSD 池在 1,152 并发下跑出 47.6K tok/s（等待仅 0.8%），不仅碾压崩溃的全 HBM（2.1K），更反超本地 DRAM！'
+      ];
+      pill.textContent = `PD架构 ${s4 + 1}/4`;
+      narr.textContent = texts[s4];
+    }
+
+    // ==================== VIEW 3: BENCHMARK VISUAL CHARTS ====================
+    function renderBench() {
+      const s3 = step % 3;
+      const titles = [
+        '实测对比 ①：768 并发（DeepSWE 114k 上下文，HBM 仍勉强装得下）',
+        '实测对比 ②：1,152 并发（超出物理 HBM 上限 —— 全 HBM 崩溃，MFlashKV 暴涨！）',
+        '实测对比 ③：媒体成本（-99.4%）与 SSD 读盘等待占比骤降（23.4% → 0.8%）'
+      ];
+      stage.appendChild(el('text', { x: 18, y: 26, 'font-size': 13, 'font-weight': 700, fill: 'var(--foreground)' }, titles[s3]));
+
+      const drawBar = (y, label, val, maxVal, valStr, col, sub) => {
+        stage.appendChild(el('text', { x: 18, y: y + 18, 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)' }, label));
+        stage.appendChild(el('rect', { x: 230, y, width: 430, height: 28, rx: 6, fill: 'var(--card)', stroke: 'var(--card-border)' }));
+        const bw = Math.max(12, Math.round(430 * (val / maxVal)));
+        stage.appendChild(el('rect', { x: 230, y, width: bw, height: 28, rx: 6, fill: col }));
+        stage.appendChild(el('text', { x: 672, y: y + 19, 'font-size': 13, 'font-weight': 700, fill: col }, valStr));
+        stage.appendChild(el('text', { x: 230, y: y + 46, 'font-size': 12, fill: 'var(--muted-foreground)' }, sub));
+      };
+
+      if (s3 === 0) {
+        drawBar(58,  'All-HBM 全显存基线', 38.8, 50, '38.8K tok/s', 'var(--primary)', '中位 TPOT = 14.2 ms · 显存单价 ~$220/GB');
+        drawBar(134, 'MFlashKV 共享 SSD 池', 38.5, 50, '38.5K tok/s', 'var(--success)', '保留 99.3% 吞吐 · 中位 TPOT = 14.2 ms (完全持平!) · 盘等待仅 1.7%');
+        drawBar(210, '传统投机预取 (如 Janus)', 29.7, 50, '等待 23.4%!', 'var(--error)', '无训练期 2 层前瞻，猜错块触发同步补读导致严重 Stall');
+      } else if (s3 === 1) {
+        drawBar(58,  'All-HBM 全显存基线', 2.1, 50, '2.1K tok/s ⛔', 'var(--error)', '显存爆满触发频繁驱逐与重计算，吞吐断崖式崩盘 (-95%)!');
+        drawBar(134, 'Node-Local DRAM 卸载', 41.0, 50, '受限本地拷贝', 'var(--warning)', '受限于节点间 Prefix 重复占用与调度负载倾斜');
+        drawBar(210, 'MFlashKV 共享 SSD 池', 47.6, 50, '47.6K tok/s 🚀', 'var(--success)', '中位 TPOT = 17.1 ms · 盘等待降至 0.8% · 吞吐达崩溃 HBM 的 22.6×!');
+      } else {
+        drawBar(58,  'HBM 高带宽显存单价', 220, 230, '~$220 / GB', 'var(--error)', '容量稀缺且受制于芯片封装与出口限制');
+        drawBar(134, '企业/国产 NVMe SSD 单价', 1.25, 230, '~$1.25 / GB', 'var(--success)', '存储介质单价直降 99.4%（~176× 成本套利）!');
+        drawBar(210, 'SSD 读盘等待时间占比', 1.7, 25, '23.4% → 0.8~1.7%', 'var(--chart-2)', '768 并发 1.7%，1,152 并发进一步压至 0.8%，几乎零感知 I/O');
+      }
+
+      const texts = [
+        '【768 并发回放（DeepSWE 114k 平均上下文）】HBM 勉强装得下时，MFlashKV 共享 SSD 跑出 38.5K tok/s（全 HBM 38.8K 的 99.3%），中位 TPOT 同样是 14.2 ms！',
+        '【1,152 并发回放（突破物理 HBM 天花板）】全 HBM 方案因频繁驱逐重算暴跌至 2.1K tok/s；MFlashKV 共享 SSD 逆势攀升至 47.6K tok/s（盘等待仅 0.8%），吞吐反超本地 DRAM！',
+        '【经济账与延迟账双赢】把 114k–1M 长历史从 $220/GB 的 HBM 搬到 $1.25/GB 的 NVMe SSD（降本 99.4%），依靠 2 层前瞻 + 16.2µs 零 CPU 提交，几乎做到零性能损耗！'
+      ];
+      pill.textContent = `实测图 ${s3 + 1}/3`;
+      narr.textContent = texts[s3];
+    }
+
+    function render() {
+      stage.innerHTML = '';
+      if (view === 'proto') renderProto();
+      else if (view === 'pd') renderPd();
+      else renderBench();
+    }
+
+    function setView(v) {
+      view = v; step = 0;
+      const on = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const off = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      bProto.className = v === 'proto' ? on : off;
+      bPd.className = v === 'pd' ? on : off;
+      bBench.className = v === 'bench' ? on : off;
+      bHw.style.display = v === 'proto' ? '' : 'none';
+      render();
+    }
+
+    function maxSteps() { return view === 'proto' ? 5 : (view === 'pd' ? 4 : 3); }
+    function start() { stop(); timer = setInterval(() => { step = (step + 1) % maxSteps(); render(); }, 2700); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    bProto.onclick = () => { setView('proto'); if (playing) start(); };
+    bPd.onclick = () => { setView('pd'); if (playing) start(); };
+    bBench.onclick = () => { setView('bench'); if (playing) start(); };
+    bHw.onclick = () => {
+      hw = hw === 'nvidia' ? 'ascend' : 'nvidia';
+      bHw.textContent = hw === 'nvidia' ? '后端: NVIDIA Hopper' : '后端: 华为昇腾 950DT';
+      render();
+    };
+    bPlay.onclick = () => { playing = !playing; bPlay.textContent = playing ? '暂停' : '播放'; playing ? start() : stop(); };
+    document.getElementById('b-prev').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); const n = maxSteps(); step = (step - 1 + n) % n; render(); };
+    document.getElementById('b-next').onclick = () => { playing = false; bPlay.textContent = '播放'; stop(); step = (step + 1) % maxSteps(); render(); };
+
+    render();
+    start();
+  </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>MiniMax-M4 2-Layer Lookahead 模型内部结构连线图</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0891b2;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1324;
+        --content: #13203b;
+        --card: #162238;
+        --card-border: #334155;
+        --border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #22d3ee;
+        --chart-4: #a78bfa;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 980px;
+      margin: 18px auto !important;
+      padding: 16px 20px !important;
+      box-sizing: border-box;
+    }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pt-2 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .rounded { border-radius: 6px; }
+    .rounded-md { border-radius: 8px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .text-xs { font-size: 13px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: Consolas, Menlo, monospace; }
+    .shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .w-full { width: 100%; }
+    button { border: 1px solid var(--card-border); background: var(--card); color: var(--foreground); }
+    button[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important; }
+    button[class*="bg-[var(--error)]"] { background: var(--error) !important; color: #fff !important; border-color: var(--error) !important; }
+    span[class*="bg-[var(--primary)]"] { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+  </style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .flow { stroke-dasharray: 6 5; animation: archFlow 0.75s linear infinite; }
+    @keyframes archFlow { to { stroke-dashoffset: -11; } }
+    .clickable { cursor: pointer; transition: opacity 0.15s; }
+    .clickable:hover { opacity: 0.85; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <h2 style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:var(--foreground);">MiniMax-M4 2-Layer Lookahead 模型内部结构连线图</h2>
+    <!-- Single Compact Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex rounded-md border border-[var(--card-border)] overflow-hidden">
+        <button id="btn-m2" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          MiniMax-M4 结构 (m=2 两层前瞻)
+        </button>
+        <button id="btn-m0" class="px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]">
+          普通稀疏模型结构 (m=0 同层对比)
+        </button>
+      </div>
+      <span class="text-[var(--muted-foreground)]">提示：点击图中任意高亮模块查看连线说明</span>
+    </div>
+
+    <!-- Model Architecture SVG -->
+    <div class="w-full overflow-x-auto">
+      <svg viewBox="0 0 820 332" class="w-full min-w-[650px] h-auto block select-none">
+        <defs>
+          <marker id="arr-fg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+          </marker>
+          <marker id="arr-pri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+          </marker>
+          <marker id="arr-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-4)" />
+          </marker>
+          <marker id="arr-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+          </marker>
+          <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)" />
+          </marker>
+        </defs>
+        <g id="arch"></g>
+      </svg>
+    </div>
+
+    <!-- Interactive Explanation Bar -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex items-start gap-2.5 text-xs leading-relaxed">
+      <span id="tag" class="shrink-0 px-2 py-0.5 rounded font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">结构总览</span>
+      <div id="desc" class="text-[var(--foreground)] min-w-0"></div>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'm2';
+    const arch = document.getElementById('arch');
+    const tagEl = document.getElementById('tag');
+    const descEl = document.getElementById('desc');
+    const btnM2 = document.getElementById('btn-m2');
+    const btnM0 = document.getElementById('btn-m0');
+
+    const INFO = {
+      overview_m2: ['M4 结构总览', '核心改动只有一根“跨层飞线”：第 n 层的索引器不接本层输入 x_n，而是直接从两层前 Post-Attention 残差 x\'_{n-2} 引出，把索引计算和 SSD 预取整体移出主干关键路径！'],
+      overview_m0: ['普通稀疏模型', '传统稀疏注意力（如 DeepSeek DSA、M3 MSA1）把 Indexer_n 塞在 Layer n 的 Attn_n 门口，必须先算完索引、拉完 KV 才能算 Attn_n，中间 0 层计算可用来隐藏 SSD 延迟！'],
+      tap: ['引出点 x\'_{n-2}', '精确卡在 Layer n-2 的 Attention 残差加（⊕）之后、MoE(n-2) 之前！这样就能抢出“MoE(n-2) + Attn(n-1) + MoE(n-1)”整整 3 个重算子模块的并行隐藏窗口。'],
+      idx: ['前瞻索引器 Indexer_n', '模型结构内置的可训练子模块（H_q=16, d=128，Exp-Free 无指数打分），在预训练/中训期就绑定吃 x\'_{n-2}！梯度的反向传播会教会它从两层前精准预测第 n 层要查的 Top-128 块。'],
+      ssd: ['MFlashKV 异步读盘', 'Indexer_n 算完 Top-128 块 ID 后，过滤掉 HBM 热块，立即直敲 NVMe Doorbell 拉取 4 KiB 冷块；等上方 3 个大模块算完，数据已稳稳躺在 HBM Ring Slot 中！'],
+      attn_n: ['Layer n MSA2 Attn', '接收两路输入：① 正常沿着 Transformer 主干流过来的隐藏状态 x_n；② 提前两层就准备好的 Top-128 稀疏 KV 块（256d Shared-KV：64d RoPE + 192d 零拷贝 V）。'],
+      l01: ['首两层特例 (L0/L1)', '第 0 层和第 1 层前面没有 n-2 层，因此省略跨层前瞻，回退为本层标准输入 x_0 / x_1 直算（且前 4 层本身为 Dense 层，L0/L1 活跃 KV 优先常驻 HBM）。'],
+      choke: ['同层串行瓶颈 (m=0)', 'Indexer_n 必须等 x_n 算完才能启动，接着同步阻塞读 SSD——每层都把 GPU/昇腾主干卡死在门口，SSD 等待占比高达 23.4%！']
+    };
+
+    function showInfo(key) {
+      const [t, d] = INFO[key];
+      tagEl.textContent = t;
+      descEl.textContent = d;
+    }
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function addClickable(node, key) {
+      node.classList.add('clickable');
+      node.addEventListener('click', () => showInfo(key));
+      return node;
+    }
+
+    function drawLayerBox(x, w, title, sub) {
+      arch.appendChild(el('rect', {
+        x, y: 12, width: w, height: 148, rx: 10,
+        fill: 'var(--card)', stroke: 'var(--card-border)', 'stroke-width': 1.2
+      }));
+      arch.appendChild(el('text', {
+        x: x + 12, y: 32, 'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+      }, title));
+      if (sub) {
+        arch.appendChild(el('text', {
+          x: x + w - 10, y: 32, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted-foreground)'
+        }, sub));
+      }
+    }
+
+    function drawSubBlock(x, y, w, h, line1, line2, col, infoKey = null) {
+      const g = el('g');
+      g.appendChild(el('rect', {
+        x, y, width: w, height: h, rx: 7,
+        fill: col, 'fill-opacity': '0.15', stroke: col, 'stroke-width': 1.5
+      }));
+      g.appendChild(el('text', {
+        x: x + w / 2, y: y + (line2 ? 23 : h / 2 + 4), 'text-anchor': 'middle',
+        'font-size': 12, 'font-weight': 700, fill: 'var(--foreground)'
+      }, line1));
+      if (line2) {
+        g.appendChild(el('text', {
+          x: x + w / 2, y: y + 43, 'text-anchor': 'middle',
+          'font-size': 12, fill: col
+        }, line2));
+      }
+      if (infoKey) addClickable(g, infoKey);
+      arch.appendChild(g);
+    }
+
+    function drawResidualNode(cx, cy, label, col, infoKey) {
+      const g = el('g');
+      g.appendChild(el('circle', {
+        cx, cy, r: 14, fill: col, 'fill-opacity': '0.2', stroke: col, 'stroke-width': 2
+      }));
+      g.appendChild(el('text', {
+        x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: col
+      }, '⊕'));
+      g.appendChild(el('text', {
+        x: cx, y: cy - 20, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: col
+      }, label));
+      if (infoKey) addClickable(g, infoKey);
+      arch.appendChild(g);
+    }
+
+    function render() {
+      arch.innerHTML = '';
+
+      // 3 Transformer Layers horizontally: Layer n-2, Layer n-1, Layer n
+      drawLayerBox(12,  256, 'Layer n-2', '前瞻起点');
+      drawLayerBox(284, 244, 'Layer n-1', '隐藏窗口');
+      drawLayerBox(544, 264, 'Layer n',   '目标消费层');
+
+      // --- Layer n-2 internals ---
+      drawSubBlock(24, 64, 96, 56, 'MSA2 Attn', '(Layer n-2)', 'var(--primary)');
+      drawResidualNode(146, 92, 'x\'_{n-2}', mode === 'm2' ? 'var(--chart-4)' : 'var(--muted-foreground)', mode === 'm2' ? 'tap' : null);
+      drawSubBlock(172, 64, 84, 56, 'MoE (n-2)', '384E Top-4', 'var(--chart-2)');
+
+      // Main spine arrows inside Layer n-2
+      arch.appendChild(el('line', { x1: 120, y1: 92, x2: 130, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'marker-end': 'url(#arr-fg)' }));
+      arch.appendChild(el('line', { x1: 160, y1: 92, x2: 170, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'marker-end': 'url(#arr-fg)' }));
+      // Layer n-2 -> Layer n-1 arrow
+      arch.appendChild(el('line', { x1: 256, y1: 92, x2: 294, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'marker-end': 'url(#arr-fg)' }));
+
+      // --- Layer n-1 internals ---
+      drawSubBlock(296, 64, 96, 56, 'MSA2 Attn', '(Layer n-1)', 'var(--primary)');
+      drawResidualNode(412, 92, 'x\'_{n-1}', 'var(--muted-foreground)', null);
+      drawSubBlock(434, 64, 82, 56, 'MoE (n-1)', '384E Top-4', 'var(--chart-2)');
+
+      arch.appendChild(el('line', { x1: 392, y1: 92, x2: 397, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2 }));
+      arch.appendChild(el('line', { x1: 426, y1: 92, x2: 432, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2 }));
+      // Layer n-1 -> Layer n arrow (x_n)
+      arch.appendChild(el('line', { x1: 516, y1: 92, x2: 556, y2: 92, stroke: 'var(--primary)', 'stroke-width': 2.2, 'marker-end': 'url(#arr-pri)' }));
+      arch.appendChild(el('text', { x: 536, y: 82, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--primary)' }, 'x_n'));
+
+      // --- Layer n internals ---
+      if (mode === 'm2') {
+        drawSubBlock(558, 64, 126, 56, 'MSA2 Attn (n)', 'Shared-KV 256d', 'var(--success)', 'attn_n');
+        arch.appendChild(el('line', { x1: 684, y1: 92, x2: 710, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'marker-end': 'url(#arr-fg)' }));
+        drawSubBlock(712, 64, 84, 56, 'MoE (n)', '384E Top-4', 'var(--chart-2)');
+
+        // Highlight bracket showing the 3-block compute overlap window
+        arch.appendChild(el('rect', {
+          x: 170, y: 130, width: 348, height: 22, rx: 4,
+          fill: 'var(--success)', 'fill-opacity': '0.14', stroke: 'var(--success)', 'stroke-width': 1, 'stroke-dasharray': '4 3'
+        }));
+        arch.appendChild(el('text', {
+          x: 344, y: 145, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--success)'
+        }, '◄── 跨 3 个重模块的超宽计算隐藏窗 (2×MoE + 1×Attn) ──►'));
+
+        // --- BOTTOM: 2-Layer Lookahead Branch ---
+        // Curved/stepped tap wire from x'_{n-2} (146, 106) down into Indexer_n
+        arch.appendChild(el('polyline', {
+          points: '146,106 146,222 184,222', fill: 'none',
+          stroke: 'var(--chart-4)', 'stroke-width': 2.8, class: 'flow', 'marker-end': 'url(#arr-pur)'
+        }));
+        arch.appendChild(el('text', { x: 136, y: 186, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: 'var(--chart-4)' }, '残差分支 x\'_{n-2}'));
+
+        // Indexer_n Box
+        drawSubBlock(188, 186, 174, 72, '前瞻索引器 Indexer_n', '吃 x\'_{n-2} + 4×压缩索引', 'var(--chart-4)', 'idx');
+        arch.appendChild(el('text', { x: 275, y: 248, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)' }, '训练期原生绑定 · Exp-Free'));
+
+        // Indexer_n -> MFlashKV SSD Box
+        arch.appendChild(el('line', {
+          x1: 362, y1: 222, x2: 400, y2: 222,
+          stroke: 'var(--success)', 'stroke-width': 2.8, class: 'flow', 'marker-end': 'url(#arr-grn)'
+        }));
+
+        // MFlashKV SSD Prefetch Box
+        drawSubBlock(404, 186, 182, 72, 'MFlashKV 异步读盘', 'Top-128 → 4KiB NVMe', 'var(--success)', 'ssd');
+        arch.appendChild(el('text', { x: 495, y: 248, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted-foreground)' }, '零拷贝写入 HBM Ring Slot'));
+
+        // MFlashKV -> Up into MSA2 Attn (n)
+        arch.appendChild(el('polyline', {
+          points: '586,222 621,222 621,124', fill: 'none',
+          stroke: 'var(--success)', 'stroke-width': 2.8, class: 'flow', 'marker-end': 'url(#arr-grn)'
+        }));
+        arch.appendChild(el('text', { x: 632, y: 184, 'font-size': 12, 'font-weight': 700, fill: 'var(--success)' }, '零等待送入 KV!'));
+
+        // Faint next-layer pipeline hint from x'_{n-1}
+        arch.appendChild(el('polyline', {
+          points: '412,106 412,174 700,174 700,282', fill: 'none',
+          stroke: 'var(--muted-foreground)', 'stroke-width': 1.2, 'stroke-dasharray': '4 4'
+        }));
+        arch.appendChild(el('text', { x: 706, y: 278, 'font-size': 12, fill: 'var(--muted-foreground)' }, 'x\'_{n-1}→Idx(n+1)'));
+
+        // Bottom-left note: Layer 0 & Layer 1 exception pill
+        const l01 = el('g');
+        l01.appendChild(el('rect', {
+          x: 12, y: 278, width: 660, height: 42, rx: 8,
+          fill: 'var(--card)', stroke: 'var(--card-border)', 'stroke-width': 1
+        }));
+        l01.appendChild(el('text', {
+          x: 24, y: 304, 'font-size': 12, fill: 'var(--foreground)'
+        }, '💡 边界特例：Layer 0 与 Layer 1 无前置 n-2 层，省略跨层前瞻，直接由本层输入 x₀ / x₁ 选块（并触发 L2/L3 预取）。'));
+        addClickable(l01, 'l01');
+        arch.appendChild(l01);
+
+        showInfo('overview_m2');
+      } else {
+        // --- m=0 Traditional Co-Located Mode ---
+        drawSubBlock(558, 64, 126, 56, 'MSA2 Attn (n)', '⛔ 等索引+等SSD!', 'var(--error)', 'choke');
+        arch.appendChild(el('line', { x1: 684, y1: 92, x2: 710, y2: 92, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'marker-end': 'url(#arr-fg)' }));
+        drawSubBlock(712, 64, 84, 56, 'MoE (n)', '384E Top-4', 'var(--chart-2)');
+
+        // Red choke loop stuffed strictly under Layer n (x_n -> Indexer_n -> SSD -> Attn_n)
+        arch.appendChild(el('polyline', {
+          points: '536,92 536,216 554,216', fill: 'none',
+          stroke: 'var(--error)', 'stroke-width': 2.8, class: 'flow', 'marker-end': 'url(#arr-err)'
+        }));
+        drawSubBlock(558, 184, 238, 68, '⛔ 同层串行：Idx_n → 同步读 SSD', '吃本层 x_n，主干被迫停机干等!', 'var(--error)', 'choke');
+        arch.appendChild(el('line', {
+          x1: 621, y1: 184, x2: 621, y2: 124,
+          stroke: 'var(--error)', 'stroke-width': 2.8, class: 'flow', 'marker-end': 'url(#arr-err)'
+        }));
+
+        // Idle gap banner under Layer n-2 & n-1
+        arch.appendChild(el('rect', {
+          x: 12, y: 184, width: 516, height: 68, rx: 8,
+          fill: 'var(--card)', stroke: 'var(--card-border)', 'stroke-width': 1, 'stroke-dasharray': '5 4'
+        }));
+        arch.appendChild(el('text', {
+          x: 270, y: 214, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--muted-foreground)'
+        }, '（Layer n-2 与 Layer n-1 计算期间：完全没有跨层飞线，索引器与 SSD 全部闲置！）'));
+        arch.appendChild(el('text', {
+          x: 270, y: 236, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--error)'
+        }, '结果：进入 Layer n 才临时找块、临时读盘 → 磁盘等待高达 23.4%！'));
+
+        arch.appendChild(el('rect', {
+          x: 12, y: 278, width: 796, height: 42, rx: 8,
+          fill: 'var(--card)', stroke: 'var(--card-border)', 'stroke-width': 1
+        }));
+        arch.appendChild(el('text', {
+          x: 24, y: 304, 'font-size': 12, fill: 'var(--foreground)'
+        }, '📌 对比一目了然：传统稀疏模型只改了单层内部；MiniMax-M4 是在 Transformer 宏观层间拉了一根“跨两层训练飞线”！'));
+
+        showInfo('overview_m0');
+      }
+    }
+
+    btnM2.onclick = () => {
+      mode = 'm2';
+      btnM2.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+      btnM0.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      render();
+    };
+    btnM0.onclick = () => {
+      mode = 'm0';
+      btnM0.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]';
+      btnM2.className = 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)]';
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

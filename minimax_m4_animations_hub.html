@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiniMax-M4 推理核心技术互动动画合集</title>
+  <title>MiniMax-M4 推理核心技术互动演示合集（7合1）</title>
   <style>
     :root { --bg:#0b1324; --panel:#13203b; --border:#334155; --fg:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     body { margin:0; font-family:"Microsoft YaHei",sans-serif; background:var(--bg); color:var(--fg); display:flex; height:100vh; overflow:hidden; }
-    nav { width:260px; background:var(--panel); border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; }
-    nav h1 { font-size:16px; margin:0 0 6px 0; color:var(--accent); }
-    nav p { font-size:12px; color:var(--muted); margin:0 0 10px 0; line-height:1.45; }
-    .tab { text-align:left; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--fg); cursor:pointer; font-size:13px; line-height:1.35; }
+    nav { width:276px; background:var(--panel); border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; gap:9px; box-sizing:border-box; overflow-y:auto; }
+    nav h1 { font-size:16px; margin:0 0 4px 0; color:var(--accent); }
+    nav p { font-size:12px; color:var(--muted); margin:0 0 8px 0; line-height:1.45; }
+    .tab { text-align:left; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--fg); cursor:pointer; font-size:12.5px; line-height:1.35; }
     .tab.active { background:#1d4ed8; border-color:#60a5fa; font-weight:700; }
     main { flex:1; background:#f8fafc; }
     iframe { width:100%; height:100%; border:0; }
@@ -18,15 +18,17 @@
 </head>
 <body>
   <nav>
-    <h1>MiniMax-M4 互动动画</h1>
-    <p>点击切换 5 大核心推理机制，支持单步演示与传统模式对比。</p>
-    <button class="tab active" onclick="sel(0,'lookahead_animation.html')">1. 2 层前瞻流水线 (2-Layer Lookahead)</button>
-    <button class="tab" onclick="sel(1,'mflashkv_doorbell_animation.html')">2. MFlashKV 零 CPU 直驱 NVMe Doorbell</button>
-    <button class="tab" onclick="sel(2,'spec_online_softmax_animation.html')">3. 投机式在线 Softmax (Speculative Online Softmax)</button>
-    <button class="tab" onclick="sel(3,'dspark_union_animation.html')">4. DSpark 5L × MFlashKV Union 合并与尾块保护</button>
-    <button class="tab" onclick="sel(4,'indexer_disagg_animation.html')">5. 专用索引器设备剥离 (Indexer Disaggregation)</button>
+    <h1>MiniMax-M4 互动演示合集</h1>
+    <p>包含模型结构连线图、MFlashKV 协议与 7 大核心推理动画。</p>
+    <button class="tab active" onclick="sel(0,'lookahead_model_arch.html')">1. 两层前瞻模型内部结构图 (m=2 vs m=0)</button>
+    <button class="tab" onclick="sel(1,'lookahead_animation.html')">2. 两层前瞻三流并发时序动画</button>
+    <button class="tab" onclick="sel(2,'mflashkv_deep_demo.html')">3. MFlashKV 全景 (16.2µs协议/PD/实测)</button>
+    <button class="tab" onclick="sel(3,'mflashkv_doorbell_animation.html')">4. MFlashKV 零 CPU 直驱 Doorbell 对比</button>
+    <button class="tab" onclick="sel(4,'spec_online_softmax_animation.html')">5. 投机式在线 Softmax (含越界回退)</button>
+    <button class="tab" onclick="sel(5,'dspark_union_animation.html')">6. DSpark 5L × Union 合并与尾块保护</button>
+    <button class="tab" onclick="sel(6,'indexer_disagg_animation.html')">7. 专用索引器设备剥离超节点拓扑</button>
   </nav>
-  <main><iframe id="f" src="lookahead_animation.html"></iframe></main>
+  <main><iframe id="f" src="lookahead_model_arch.html"></iframe></main>
   <script>
     function sel(idx, src) {
       document.getElementById('f').src = src;
