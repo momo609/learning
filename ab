@@ -1,0 +1,90 @@
+Ran download MiniMax M4 technical report PDF
+Ran extract text from MiniMax M4 PDF · Exited with code 1
+Canceled locate Python or PDF tools
+Analyzed MiniMax_M4_Technical_Report.pdf
+Killed task Locate Python or PDF tools
+
+这份《**MiniMax-M4: Scaling Model Intelligence Under Compute Constraints**》（共 78 页）的核心主线是**算力与 HBM 受限条件下的模型–系统–硬件深度协同设计**。模型本身为 2.74T 总参 / 66B 激活参的原生多模态 MoE（68 层、前 4 层 Dense、1M 上下文，384 路由专家 Top-4 + 1 共享专家）。凭借整套推理架构，其在**华为昇腾 950DT**（HBM 容量/带宽仅为 GB300 的 0.50×、FP4 算力仅为 0.13×）上实现了 **1,589 tps/chip @ 100 tps/user** 的解码性能，打平 GB300 同级开源模型并超过所有 GB200 基线。
+
+报告中和**推理 Infra** 直接相关的内容主要集中在 **Section 3.3（Inference Framework，P20–26）**，并以前置的 **Section 2.1 / 2.4 / 3.1（MSA2 模型与系统协同、QAT、Draft 模型）** 和后续的 **Section 6.4（Forge RL 推理/Rollout 基础设施，P43–54）** 为支撑。以下按模块完整拆解技术点：
+
+---
+
+### 一、推理友好的模型–系统协同基础（Section 2.1, 2.4, 3.1）
+
+Section 3.3 的推理优化建立在架构层面的硬件对齐设计之上：
+
+1. **MSA2（MiniMax Sparse Attention 2）的硬件 Roofline 对齐（Sec 2.1 & 3.1）**
+   - **Shared-KV MQA + Rotary-Free Value**：`H_q = 128` 个 Query Head 共享 `H_kv = 1` 个 256 维 KV 向量（K 和 V 共享同一底层张量），单 token KV 显存相对 MSA 缩减 **4×**，同时算术强度提升一个量级以上、免去 MMA tile padding。RoPE 仅作用于前 64 维，Value 直接取后 192 维非旋转分量，避免类似 VO-RoPE 在 BF16/FP8 下的逆旋转舍入误差。
+   - **Head Dim = 256 平衡 MMA 与 SFU 瓶颈**：低精度下矩阵单元增速远超 SFU 指数运算（softmax），扩大 `d_h` 提高单次 `exp` 对应的矩阵计算量 `2(d_k + d_v)`，同时兼顾片上缓存限制。
+   - **16-Token 细粒度块稀疏 + 4 KiB SSD 页对齐**：`B_k = 16, k = 128`（每 token 检索 2,048 tokens）。在 FP8（8-bit）KV Cache 下，`16 × 256 × 1B = 4 KiB`，**与单个 4 KiB SSD 页精确对齐，彻底消除 SSD 读放大**。
+   - **32-bit 打包加速 TopK**：1M 上下文下 `B_k = 16` 对应 65,536 个候选块（块 ID 恰好 16 bit）；将保序编码的 FP16 分数与 16-bit 块 ID 打包为单个 32-bit key，直接用原生 32-bit 比较和 subgroup 归约完成 TopK。
+   - **4× 压缩多头 Indexer + 2 层前瞻（Lookahead, m = 2）**：Index Branch 用 16 头（`d_I = 128`）对连续 4 个 key 做可学习池化压缩（计算和索引缓存降 4×），推理打分纯矩阵乘 + max 归约（无 `exp`）；第 `n` 层（`n ≥ 2`）的 Indexer 提前读取第 `n-2` 层 MoE 前的残差流，腾出 **2 个 MoE + 1 个 Attention** 的调度窗口用于异步 KV 预取和计算隐藏。
+   - **Kernel 实测收益（Fig 6）**：相比 MSA，MSA2 在 **FP8 Prefill 提速 4.48×**、**FP8 Decode 提速 8.00×**，全面高于 QSA、GLM DSA 和 DeepSeek-V4-Pro CSA。
+2. **训推一体低精度（QAT, Sec 2.4.2）**：从 1M Mid-Training 起启用 QAT，路由 MoE 线性层采用 1D 块缩放 **FP4**（无随机 Hadamard 变换，融合 per-token scaling 与 FP4 packing），Attention 投影和共享专家采用 **FP8**，稀疏注意力 QKV 采用无块缩放 **FP8 E4M3**，Indexer Q/K 采用块缩放 **FP4**。
+3. **投机采样 Draft 模型（Sec 2.4.3）**：1M 阶段起将预训练的单层 MTP 替换为 **5 层稠密 DSpark Draft 模型**，与主干联合训练但截断梯度回传。
+
+---
+
+### 二、核心推理框架章节（Section 3.3 Inference Framework）
+
+该章节包含 **5 个子节**，覆盖了从国产超节点底层算子、SSD 级 KV 卸载、非超节点高吞吐部署、功耗墙编程范式到极致低延迟 Megakernel 的完整技术栈：
+
+#### 3.3.1 国产超节点算子与部署优化（真武 M890 / 昇腾 950DT）
+针对机间互联极快、算力与显存带宽紧平衡的国产超节点（Zhenwu M890、Ascend 950DT），做了三项互补优化：
+1. **MSA2 投机在线 Softmax（Speculative Online Softmax）**
+   - 利用经验规律：TopK 按 Indexer 分数降序输出选中的 KV 块，首个访问块几乎必然包含主注意力的真实最大值 `m`。
+   - 基于 online softmax 对参考值 `m` 的不变性（分子分母共享同一 `m` 即可），kernel 投机假设 `m` 后续不再更新，直接累加 `P = exp(S - m)`，**省去逐块 max 归约和代价高昂的 output rescaling**；仅在假设被打破时回退完整 online softmax。
+   - **收益**：精度无损，MSA2 kernel 加速 **~10%**。
+2. **2 层前瞻 Indexer 独立卡部署（Standalone Placement）**
+   - 在国产超节点上，机间通信本就极快，原本依赖“与通信重叠”来隐藏 Indexer 计算的收益有限，导致 Indexer 暴露在主路径上串行执行。
+   - 因此将 Indexer 彻底解耦并部署到**独立的专用设备组**，按比例配卡使其与主模型前向完全并行。
+   - **收益**：端到端推理延迟降低 **~10%**，吞吐损失 **< 2%**。
+3. **TP GEMM 的计算–通信与后处理深度融合**
+   - 小 batch 解码下 QK GEMM（按输出维切分）和 O GEMM（按输入维切分）均为访存受限。由于各卡初始属于不同 DP 组，先将 token layout 变换与输入量化和机间通信重叠。
+   - **QK GEMM 融合**：将 post-GEMM 的 **RMSNorm、RoPE、FP8 量化、KV Cache 写入**全部融合进 QK GEMM kernel（针对跨 tile/rank 分布的 256 维单头，待同头所有 tile 写完后再做 per-head RMSNorm）。
+   - **O GEMM 融合**：将 O GEMM 与随后的 **Reduce-Scatter** 融合，消除部分和写回 HBM 再由独立归约 kernel 读出的往返流量。
+   - **收益**：端到端延迟降低 **~8%**。
+
+#### 3.3.2 MFlashKV：基于 SSD 的长上下文 KV Cache 系统
+解决多轮长上下文并发受限于 HBM 容量的问题，实现模型–存储协同：
+1. **分层存储布局**：完整历史 KV 驻留于**本地或远端 NVMe SSD**；**HBM** 仅常驻活跃会话的压缩索引（Compressed Index）、固定保留的 sink/local blocks 以及历史 KV 的热缓存。
+2. **前瞻驱动的缓存规划与提前预取**：利用 MSA2 在 `layer n-2` 产生的真实选块结果，为 `layer n` 提前规划读取——在单请求单层内对多 query 位置的选块去重、查询 HBM 命中、为缺失块预留并保护 HBM slot（直到 attention 消费完），Prefill 选块也用于预热 Decode 缓存。依靠 `4 KiB` 页对齐实现零读放大；若个别读延迟到达则等待就绪，不丢块、不改写模型选块结果。
+3. **GPU 驱动的无 CPU 异步 I/O 引擎**：批量发起本地/远端 SSD 访问，**双端无需 per-I/O CPU 介入**。采用**提交（Submission）与完成（Completion）分离的两个 kernel**：Submission kernel 下发读请求后立即退出，**不在 GPU 上常驻轮询（polling）kernel** 抢占算力；在目标层 attention 执行前由 Completion kernel 校验完成并建立数据可见性，充分利用 2 层前瞻窗口隐藏 SSD I/O 延迟。
+
+#### 3.3.3 AFD（Attention-FFN 分离解码）
+针对**非超节点**设备的高并发解码，通过微批次流水线将 Attention 与 MoE FFN 解耦到不同 GPU 池：
+1. **饱和度不对称建模**：推导了 FP4 块缩放下 SwiGLU 路由专家的算术强度（FC1 融合 gate/up + SwiGLU + FP4 量化，FC2 输出 BF16）。在共置（Colocated）部署下，增大单卡 batch 受延迟 SLO 限制，增大 EP 宽度又会导致跨节点 dispatch/combine 扇出瓶颈；AFD 将多张 Attention 卡的微批次聚合到固定宽度的 FFN 组中，让 Attention 保持在小 batch 高效饱和区间，同时给 FFN 喂入更大 batch 提升计算利用率。
+2. **四项模型–运行时协同优化**：
+   - **跨微批次共享专家融合（Cross-micro-batch shared-expert fusion）**：本地共享专家部署在 Attention 卡上，其输出直到路由专家的 dispatch–FFN–combine 全部返回、下一层 Attention 开始前才被消费，因此可将多个微批次的共享专家输入合并为**单次 GEMM**，摊薄权重读取。
+   - **小 Batch MSA2 算子 + INT8 Combine**：Attention 池运行面向小 batch 调优的 MSA2 kernel；Combine 通信采用 **INT8 量化**，通信量减半。
+   - **两级负载均衡**：粗粒度配比匹配 Attention 与 FFN 池算力；运行时在 FFN 访存受限的平坦延迟区内动态调优微批次数量与大小，隐藏通信开销。
+   - **EP16 FFN 分组（Fig 12 分析）**：分析表明在 EP8/16/32 下，INT8 combine 都会在 FFN 触及算力 roofline 之前率先成为瓶颈（三者单专家有效 token 上限相同）。EP8 会使权重读取时间翻倍拖慢 TPS；EP32 虽缩短 FFN 阶段时间，却迫使 Attention 缩小微批次导致欠饱和；**EP16** 取得延迟与批处理效率的最佳平衡。
+
+#### 3.3.4 功耗墙感知的算子与流水线优化（Power-Aware Optimization）
+由于前述优化消除了访存停顿和流水气泡，持续 Prefill 会**先撞上芯片功耗墙（Power Wall）而非算力 Roofline**。在功耗墙下，孤立算子耗时不再满足可加性，**工作频率成为跨算子共享的流水线状态**：
+1. **跨算子功耗外部性（Power Externality）**：硬件功耗管理由“瞬时功耗快速保护”和“多窗口累计功耗自适应调频”双时间尺度组成。高功耗的 QKV / Output 投影会拉低频率状态，导致后续原本中低功耗的 MSA2 Attention 和 MoE Grouped GEMM 逐层降频变慢。消融实验显示，把投影替换成等时长、低功耗占位负载后，**未改动的下游算子因频率回升反倒提速约 10%**（收益甚至高于直接跳过投影）。
+2. **功耗感知编程的三条准则**：
+   - **顺应硬件降频，而非主动规避**：动态功耗 $P_{\text{dyn}} \propto f_{\text{clk}}^{\kappa}\ (\kappa > 2)$，单次运算能耗 $E_{\text{op}} \propto f_{\text{clk}}^{\kappa-1}$。依靠硬件自动降频远比人为限制计算单元/串行化流水线更高效（后者导致受限算子自身耗时暴涨 60–150%，端到端严格负优化）。
+   - **面向溢出收益的能耗中心算子调优**：对功耗受限、频率不敏感的投影算子，不再死磕局部速度，而是通过 tile 排序、数据排布变换、协作数据复用降低片外访存与 cache 访问能耗（最小化 $E_{\text{op}}$）。对 Attention Output 投影做该调优后，多层 Prefill 延迟降低**近 6%**，其中**超过一半收益来自下游 MSA2 和 MoE 算子获得的更高频率**。
+   - **流水线级功耗预算与 ABBA 评测**：在多流计算–通信重叠中，当通信位于关键路径时，**主动降低并发计算流的资源利用率**以腾出功耗/频率余量保关键路径；评测候选 kernel 时必须在全阶段/端到端尺度采用 **ABBA 交错顺序**（抵消温度与频率历史漂移）并结合实测频率综合决策。
+
+#### 3.3.5 Fast MegaEngine：面向小 Batch 的极致低延迟解码
+针对交互式 Agent 和 RL 长尾请求的极致单用户低延迟（如 `B = 1`），采用 **8 路 TP 持久化大核（Persistent Megakernels）+ GPU 角色特化**：
+1. **双持久化大核架构**：每层每卡仅运行 **2 个 Persistent Kernel**（Attention 侧 1 个、MoE 侧 1 个），Grid 规模固定为每个计算单元 1 个 workgroup。Workgroup 内部划分为 **Consumer 线程组**（驱动 MMA 计算）和 **Producer 线程组**（通过异步 bulk-copy 引擎向 barrier ring 流式搬运权重页和 KV 行，并搬运跨卡数据）。
+2. **核内张量并行（零通信库、零 Grid Barrier、零 Host 同步）**：将 O 投影和 MoE 输出的 TP All-Reduce（Reduce-Scatter + All-Gather）直接写进 kernel 内部——通过向目标卡映射到全局地址空间的 **Arena 缓冲区直接推送 16 字节带 epoch 标签的记录（epoch-tagged records）**；接收端 workgroup 仅轮询所需 tag，用单次 copy-atomic load 同时读出数据与 tag。
+3. **提前依赖启动链 + 计算图捕获**：68 层共 **136 个 kernel**（Indexer 卡为 137 个）构成一条 **early dependent kernel launch** 链——consumer 线程不在入口等待，而在触发后继前才等待前驱完成，先做完的 workgroup 立刻将计算单元让渡给下一个 kernel，下一层的 Norm 直接从 all-gather 记录重组输入而无需等前驱 Grid 全退。整步解码作为 **2 张捕获执行图**回放，中间零 Host 介入。
+4. **专用 Indexer 卡（Dedicated Indexer Rank, Fig 13）**：8 张卡中 **Rank 0 专职跑 68 层 Index Branch**（持有索引投影权重和压缩索引缓存），**Ranks 1–7 共享 128 个主干 Query Head**。利用 2 层前瞻，Rank 0 在执行第 `n` 层 kernel 时，从三槽残差环读取 `x'_{n-1}` 计算第 `n+1` 层的索引，并借用无路由专家负载的 MoE workgroup 完成精确 Top-128 筛选，将 block ID 直接推入 Ranks 1–7 的第 `n+1` 层 Arena；当 Ranks 1–7 启动第 `n+1` 层 Attention 时，Producer 线程立刻按已到达的 block ID 精确预取 2,048 个 KV token，与 Consumer 的 Norm/投影完全重叠。
+
+---
+
+### 三、延伸：后训练 RL 中的推理 Infra 协同（Section 6.4 Forge）
+
+报告在 **Section 6.4（Forge）** 中进一步把推理引擎融入了大规模 Agentic RL 与多教师蒸馏（MOPD）闭环，包含多项高价值的推理工程点：
+
+- **EPD 分离与 5–10s 原地 P/D 热切换**：Rollout 采用 Encode–Prefill–Decode 分离；Prefill 与常规 Decode 共池，启动时在预留虚拟地址空间预捕获两种角色的计算图和运行时状态，切换时按需映射物理显存，实现 **5–10s 原地 P/D 热切换**且保留在途请求前缀。
+- **预测式 Rollout 调度（AFlow + RL Scheduler）**：利用 RL Rollout 属于闭环可控系统的特性，通过全局会话表 + **统一轨迹预测器（Unified Trajectory Predictor）** 每 5 秒预测工具返回浪潮、剩余轮次与生成长度，前瞻求解最优 P/D 配比（有效 Rollout 吞吐相比固定配比提升 **51%**、相比滞后式反应调度提升 **13%**）。
+- **Fast MegaEngine 长尾快车道与半异步 RL**：预测器提前将 Top-K 长尾轨迹路由至 Fast MegaEngine；当完成批次填满后主池立刻切去训练，少量 Fast MegaEngine 节点（或 OPD 下空闲的 Expert 节点）直接迁移 KV 状态承接剩余长尾请求（免重算 Prefill），将 P90/P99 off-policy 滞后度降低 **37% / 68%**。
+- **Checkpoint Service 与增量专家热切换（Delta-Based Expert Hot-Switching）**：统一管理分布式存储池（DRAM/SSD）与 HBM 间权重格式转换和 RDMA 传输，将 3T 模型权重切换从 >100s 降至 **<10s**；MOPD 复用共享基座微调出的 40+ 领域专家时，仅存储和 RDMA 传输压缩后的 **权重差量（仅占全量 1%–10%）** 并在加速器上直接解压，实现多专家分时复用。
+- **Rollout 驱动的 EPLB 与在线投机采样对齐**：利用上一步 Rollout 记录的真实 token 路由统计直接指导下一步推理的常驻专家与副本布局（**Decode 吞吐 +18%，小 EP Prefill +6%**）；在线联合训练 DSpark Draft 模型并引入 **Rollout Anchor Replay（RAR）**——只在真实投机拒绝产生的锚点位置采样监督，防止 RL 策略漂移导致平均接受长度衰减（维持在 4.4–4.6）。
+- **视觉编码器跨训推复用 & HBM 常驻快速容灾**：冻结 ViT 时将 Rollout 产出的视觉 Embedding 缓存至全局存储池供多轮 Prefill 与 Trainer 复用（多模态 RL 吞吐 **+4.6%**）；权重同步后推理进程将显存权重句柄按引用托管给本机常驻守护进程，进程崩溃时新实例 **~7s 内原地回收权重**且不丢在途轨迹前缀。
