@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>momo609 · 2026 年三仓评论清单</title><style>
+body{background:#f6f8fc;color:#14283e;font:16px/1.65 system-ui,'Microsoft Yahei',sans-serif;margin:auto;max-width:990px;padding:26px 4%}header{background:#102e42;color:white;padding:24px 30px;border-radius:15px}h1{font-size:clamp(21px,4vw,30px);margin:6px 0}header a{color:#92e6d1}header p{font-size:13px;color:#c3d2da}nav{display:flex;flex-wrap:wrap;background:#f6f8fc;gap:8px;padding:16px 0;align-items:center;position:sticky;top:0}select,input,button{font:inherit;font-size:14px;padding:9px;border:1px solid #cad6e2;border-radius:7px;background:white;color:#214461}button{cursor:pointer}input[type=search]{flex:1;min-width:180px}label,output{font-size:14px}output{font-weight:bold}article{margin:0 0 13px;background:white;border:1px solid #dce5ed;border-radius:12px;padding:18px 22px;overflow-wrap:anywhere}article p{white-space:pre-wrap;background:#f4f7fa;border-left:3px solid #83b6c6;padding:9px 14px;margin:10px 0 4px;font-size:15px}aside,small{color:#536980;font-size:13px;font-variant-numeric:tabular-nums}h3{font-size:17px;margin:6px 0}a,b{color:#00695f}small{font-family:Consolas,monospace}a{text-underline-offset:3px}summary{cursor:pointer}@media print{nav{display:none}article{break-inside:avoid}}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}td,th{padding:4px;border-bottom:1px solid #ffffff38}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:bold}summary{color:#00695f;margin:8px 0}header a{color:#9df1d7}nav{z-index:2}#empty{text-align:center} @media(max-width:700px){nav{position:static}header{padding:16px}table{font-size:12px}input[type=search]{min-width:95%}}</style>
+<header><a href="https://github.com/momo609">GitHub / momo609</a><h1>2026 年三仓评论清单</h1>39 条公开评论，涉及 26 个 PR 和 2 个 Issue。其中 5 条仅含 LGTM 或 /lgtm，排除后为 34 条。
+<table><thead><tr><th>仓库</th><th>PR 行内</th><th>PR 普通</th><th>Issue 回复</th><th>合计</th></tr></thead><tbody><tr><td><a href="https://github.com/vllm-project/vime/issues?q=commenter%3Amomo609" target="_blank" rel="noopener">vime</a></td><td>16</td><td>6</td><td>1</td><td>23</td></tr><tr><td><a href="https://github.com/vllm-project/vllm-ascend/issues?q=commenter%3Amomo609" target="_blank" rel="noopener">vllm-ascend</a></td><td>14</td><td>1</td><td>1</td><td>16</td></tr><tr><td><a href="https://github.com/vllm-project/vllm/issues?q=commenter%3Amomo609" target="_blank" rel="noopener">vllm</a></td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>合计</td><td>30</td><td>7</td><td>2</td><td>39</td></tr></tbody></table>
+<p>北京时间 2026-01-01 至 2026-12-14 查询时。按评论发表时间筛选，按原文链接去重。计入简短回复和命令，排除首帖、表情和无正文审查。<br>vllm 主仓未检索到本人评论。4 个在 2026 年有更新的相关 PR 均由本人创建，首帖不计为评论。</p></header>
+<nav><input id="query" type="search" placeholder="搜索编号、摘要、原文或文件名" aria-label="关键词">
+<select id="repo" aria-label="仓库"><option value="">全部仓库</option><option>vime</option><option>vllm-ascend</option><option>vllm</option></select>
+<select id="month" aria-label="月份"><option value="">全部月份</option><option value="2026-12">2026-12 · 1</option><option value="2026-11">2026-11 · 1</option><option value="2026-09">2026-09 · 4</option><option value="2026-08">2026-08 · 3</option><option value="2026-07">2026-07 · 6</option><option value="2026-06">2026-06 · 18</option><option value="2026-05">2026-05 · 3</option><option value="2026-04">2026-04 · 1</option><option value="2026-03">2026-03 · 2</option></select>
+<select id="kind" aria-label="评论类型"><option value="">全部类型</option><option>PR 行内评论</option><option>PR 普通评论</option><option>Issue 回复</option></select>
+<label><input id="skip" type="checkbox">排除 LGTM</label><button id="clearBtn">重置</button><output id="count">39 / 39</output></nav>
+<div id="empty" hidden>没有符合条件的公开评论。</div><main><article data-month="2026-12" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>39　2026-12-14 09:27:36　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/634#discussion_r4907387325" target="_blank" rel="noopener">#634 ↗</a> [Training][Ascend] Add fused TP GDN for Qwen3.5/3.6</h3><div>指出该 NPU 默认使用 FLA，可在 NPU 插件内直接选择，无需额外暴露选项。</div><p>On this NPU, FLA is used by default and can be selected directly in the NPU plugin—no need to add an extra option externally.</p><small>vime/utils/arguments.py</small></article><article data-month="2026-11" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>38　2026-11-09 11:16:07　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/511#discussion_r4509143549" target="_blank" rel="noopener">#511 ↗</a> feat: add online external EAGLE3 and DSpark draft training for NPU</h3><div>建议外部草稿模型训练如采用第三方库，尽量统一使用一个库，例如 Speculator。</div><p>If we go with the third-party library approach, it&#x27;s best to standardize on one library—something like Speculator for all of them.</p><small>vime/backends/speculative_training/factories/verl_speco_eagle3.py</small></article><article data-month="2026-09" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>37　2026-09-29 10:42:02　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/455#discussion_r4129095652" target="_blank" rel="noopener">#455 ↗</a> [NPU] Restore Qwen3.5-35B-A3B test coverage</h3><div>询问 NPU 是否缺少 GDN 相关算子实现，以及是否存在性能下降。</div><p>Are GDN-related operators not implemented on the NPU? Is there any performance degradation in this regard?</p><small>docker/npu_patch/megatron-adaptor.patch</small></article><article data-month="2026-09" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>36　2026-09-14 10:12:38　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/422#discussion_r4001748901" target="_blank" rel="noopener">#422 ↗</a> feat(ascend): support full and delta weight sync over disk</h3><div>询问新增参数是否与主架构一致，以及是什么妨碍了参数复用。</div><p>Are these added parameters aligned with the main architecture? If they are extra, what prevents them from being reused?</p><small>vime/utils/arguments.py</small></article><article data-month="2026-09" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>35　2026-09-11 11:23:52　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/413#discussion_r3985656870" target="_blank" rel="noopener">#413 ↗</a> [NPU] Sync Ascend with main and consolidate NPU adaptations</h3><div>询问移除 GDN Triton 算子是否因为其他第三方仓库已经支持 Qwen3.5 训练。</div><p>The GDN Triton operator has been removed. Is that because Qwen3.5’s training side is already supported in another third-party repo?</p><small>docker/npu_patch/megatron.patch</small></article><article data-month="2026-09" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>34　2026-09-11 11:21:28　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/413#discussion_r3985647383" target="_blank" rel="noopener">#413 ↗</a> [NPU] Sync Ascend with main and consolidate NPU adaptations</h3><div>建议移除 AMD 补丁。</div><p>amd patch can remove</p><small>docker/amd_patch/latest/amd_megatron_fused_kernels_init.patch</small></article><article data-month="2026-08" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>33　2026-08-28 11:42:35　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/385#discussion_r3877743474" target="_blank" rel="noopener">#385 ↗</a> Apply-MegatronAdaptor-NPU-migration-to-clean-branch</h3><div>说明离线权重更新依赖 MindSpeed，因此已加回相关代码。</div><p>Offline weight updates depend on MindSpeed, so the MindSpeed code has been re-added.</p><small>docker/Dockerfile.npu</small></article><article data-month="2026-08" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>32　2026-08-25 09:11:55　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/385#discussion_r3848763589" target="_blank" rel="noopener">#385 ↗</a> Apply-MegatronAdaptor-NPU-migration-to-clean-branch</h3><div>在 MegatronAdaptor 和 TransformerEngineNPU 的安装命令处提醒需要安装。</div><p>need install</p><small>docker/npu_patch/README.md</small></article><article data-month="2026-08" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>31　2026-08-03 10:16:33　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/376#discussion_r3700963221" target="_blank" rel="noopener">#376 ↗</a> [NPU]fix: restore MoE ALLTOALL expert IDs after NPU memory reuse</h3><div>询问单独推理时是否也会产生乱码，并认为该场景应能复现问题。</div><p>Could this cause garbled characters in single inference? I think this issue should also be reproducible in single inference as well.</p><small>vime/backends/megatron_utils/update_weight/update_weight_from_tensor.py</small></article><article data-month="2026-07" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>30　2026-07-28 09:48:48　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/372#discussion_r3662176068" target="_blank" rel="noopener">#372 ↗</a> [NPU] fix: update MoE communication selector for colocated Ascend A3</h3><div>询问 MoE 通信是否只能使用 all_gather。</div><p>Does this mean moe can only use all_gather?</p><small>vime/backends/megatron_utils/update_weight/update_weight_from_tensor.py</small></article><article data-month="2026-07" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>29　2026-07-21 15:53:42　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/298#discussion_r3620369624" target="_blank" rel="noopener">#298 ↗</a> [NPU] support multi-agent rollout pipeline</h3><div>询问多智能体 rollout 中决定样本选择优先级的规则。</div><p>Which rule/design determines the priority selection for this sample?</p><small>examples/multi_agent/rollout_with_multi_agents.py</small></article><article data-month="2026-07" data-kind="PR 普通评论" data-repo="vime" data-lgtm="1"><aside>28　2026-07-21 14:55:05　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/349#issuecomment-5031023307" target="_blank" rel="noopener">#349 ↗</a> [NPU] refactor(ci): device-aware test harness for GPU/NPU + Qwen3 NPU smoke tests</h3><div>「LGTM」认可区分 GPU 和 NPU 的测试框架及 Qwen3 冒烟测试。</div><p>LGTM</p><small></small></article><article data-month="2026-07" data-kind="PR 普通评论" data-repo="vime" data-lgtm="1"><aside>27　2026-07-20 14:24:04　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/345#issuecomment-5019368701" target="_blank" rel="noopener">#345 ↗</a> refactor(vllm): use native IPC engine for colocated weight sync</h3><div>「LGTM」认可使用原生 IPC 引擎同步同卡部署的模型权重。</div><p>LGTM</p><small></small></article><article data-month="2026-07" data-kind="PR 普通评论" data-repo="vime" data-lgtm="1"><aside>26　2026-07-10 14:11:30　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/311#issuecomment-4932520619" target="_blank" rel="noopener">#311 ↗</a> [NPU] Add Search-R1 example</h3><div>「LGTM」认可 Search-R1 示例。</div><p>LGTM</p><small></small></article><article data-month="2026-07" data-kind="PR 普通评论" data-repo="vime" data-lgtm="0"><aside>25　2026-07-10 10:39:23　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/311#issuecomment-4931471274" target="_blank" rel="noopener">#311 ↗</a> [NPU] Add Search-R1 example</h3><div>建议在 Search-R1 示例中加 TODO，提醒当前需要减小 batch size 以避免精度问题。</div><p>Let&#x27;s add a TODO to note that bs now needs to be reduced to avoid precision issues.</p><small></small></article><article data-month="2026-06" data-kind="PR 普通评论" data-repo="vime" data-lgtm="1"><aside>24　2026-06-30 15:17:32　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/297#issuecomment-4840857533" target="_blank" rel="noopener">#297 ↗</a> [NPU] add tau bench example for npu</h3><div>「/lgtm」认可 NPU 上的 tau-bench 示例。</div><p>/lgtm</p><small></small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>23　2026-06-27 09:19:13　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/285#discussion_r3484849685" target="_blank" rel="noopener">#285 ↗</a> [NPU] colocate training with TMS, bridge sync, and IPC weight loading</h3><div>询问补丁修复了哪个组件的错误，并指出 MindSpeed 应该已有 FlashAttention 实现。</div><p>Which component’s error does this patch affect? Mindspeed should already have an implementation of FA </p><small>vime/backends/megatron_utils/npu_attention_patch.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>22　2026-06-27 09:16:54　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/285#discussion_r3484845656" target="_blank" rel="noopener">#285 ↗</a> [NPU] colocate training with TMS, bridge sync, and IPC weight loading</h3><div>询问 vLLM 能否使用 torch_memory_save，以及该包的处理逻辑。</div><p>Does this mean that vLLM cannot use the torch_memory_save package? Could you also explain the processing logic of the torch_memory_save package?</p><small>vime/ray/actor_group.py</small></article><article data-month="2026-06" data-kind="PR 普通评论" data-repo="vime" data-lgtm="1"><aside>21　2026-06-22 11:51:06　<b>vime　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/269#issuecomment-4764550504" target="_blank" rel="noopener">#269 ↗</a> [NPU] fix qwen3-30b ep</h3><div>「/lgtm」认可 Qwen3-30B 的专家并行修复。</div><p>/lgtm</p><small></small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>20　2026-06-12 12:35:21　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10276#discussion_r3400705077" target="_blank" rel="noopener">#10276 ↗</a> [Attention][BugFix] Fix NaN issue in Lightning Attention NPU kernel caused by unmasked padding</h3><div>询问为何移除有助于调试的日志。</div><p>why remove this logger, it is useful for debug.</p><small>vllm_ascend/ops/triton/mamba/lightning_attn.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>19　2026-06-12 11:46:40　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10268#discussion_r3400528086" target="_blank" rel="noopener">#10268 ↗</a> [Performance]earse the synconize when enable sampling params</h3><div>要求删除已注释掉的代码。</div><p>remove commented code.</p><small>vllm_ascend/sample/rejection_sampler.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>18　2026-06-12 11:45:21　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10261#discussion_r3400523422" target="_blank" rel="noopener">#10261 ↗</a> [Scheduler][Feature] Implement LAPS-Inspired Prefill Scheduling for vllm-ascend</h3><div>建议增加测试。</div><p>need add some tests.</p><small>vllm_ascend/core/laps_scheduler.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>17　2026-06-12 11:44:51　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10261#discussion_r3400522153" target="_blank" rel="noopener">#10261 ↗</a> [Scheduler][Feature] Implement LAPS-Inspired Prefill Scheduling for vllm-ascend</h3><div>询问垃圾回收后地址复用是否可能导致以 id() 作为键时发生冲突。</div><p>If a new object reuses the same memory address after the original object is reclaimed by GC, could using id() cause key collisions?</p><small>vllm_ascend/core/laps_scheduler.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>16　2026-06-12 11:30:06　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10236#discussion_r3400469378" target="_blank" rel="noopener">#10236 ↗</a> [Ascend950][Feature] Add support for W8A8FP8 dynamic quantization on Ascend950</h3><div>建议补充单元测试。</div><p>need add some ut test.</p><small>vllm_ascend/quantization/methods/w8a8fp8_dynamic.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>15　2026-06-11 14:50:42　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10306#discussion_r3393866644" target="_blank" rel="noopener">#10306 ↗</a> [Feature] [Logger] Add file logging with daily rotation and configurable path for vllm-ascend</h3><div>指出导入日志模块过早创建默认目录和处理器，自定义路径会导致重复 I/O。</div><p>1.Any code that imports vllm_ascend.logger (or any module that indirectly imports it) will trigger file system operations (os.makedirs) and log handler registration.
+2.At this point, ascend_config has not been initialized, so the default path ~/ascend/log/vllm_ascend is always used.
+
+Later, on line 439 of platform.py, configure_ascend_file_logging() is called again. If the user has configured a different ascend_log_path, this results in a handler being created for the default directory first, then torn down and recreated, causing unnecessary I/O.</p><small>vllm_ascend/logger.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>14　2026-06-11 14:46:07　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10307#discussion_r3393844642" target="_blank" rel="noopener">#10307 ↗</a> [BugFix][SpecDecode] Sanitize MTP placeholders before model forward</h3><div>询问当所有 draft token 都是占位符时，target_probs 的具体概率值是否仍有意义。</div><p>all draft_token_ids are PLACEHOLDER_TOKEN_ID: in this scenario, target_probs is still set to specific probability values. In a real scenario, if all draft tokens are placeholders, would target_probs still be meaningful?</p><small>tests/ut/sample/test_rejection_sampler.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>13　2026-06-11 14:35:41　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10309#discussion_r3393793484" target="_blank" rel="noopener">#10309 ↗</a> [Feature][310p]Qwen3.5 Support MTP and graphmode</h3><div>询问 CPU 同步是否会影响图模式。</div><p>Will the CPU synchronization here affect graph mode?</p><small>vllm_ascend/_310p/ops/fla/gdn_310.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>12　2026-06-11 14:29:38　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10309#discussion_r3393766343" target="_blank" rel="noopener">#10309 ↗</a> [Feature][310p]Qwen3.5 Support MTP and graphmode</h3><div>询问 Qwen3.5 MTP 能否处理推测 token 数不等于 1 的情况，并建议补测试。</div><p>Whether qwen3.5&#x27;s MTP can directly handle the scenario where num_speculative_token is not equal to 1. If so, we need to add test cases to safeguard it.</p><small>tests/e2e/pull_request/one_card/_310p/test_spec_decode_mtp_310p.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>11　2026-06-11 14:23:12　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10311#discussion_r3393737997" target="_blank" rel="noopener">#10311 ↗</a> [Feature] [BugFix] DSV3.1-style fine-grained TP for DeepSeek-V4 DSA o_proj and embedding (backup) </h3><div>询问将 DSV4OProjColumnParallelOp 独立成类的原因。</div><p>What is the reason for making DSV4OProjColumnParallelOp a separate class? Looking at the logic, there don&#x27;t seem to be any special operations.</p><small>vllm_ascend/ops/linear_op.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>10　2026-06-11 14:21:04　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10311#discussion_r3393728543" target="_blank" rel="noopener">#10311 ↗</a> [Feature] [BugFix] DSV3.1-style fine-grained TP for DeepSeek-V4 DSA o_proj and embedding (backup) </h3><div>询问为何在补零前要求关闭 oproj_tp。</div><p>Why is it necessary to check that oproj_tp is not enabled before performing zero‑padding here?</p><small>vllm_ascend/attention/dsa_v1.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>09　2026-06-11 14:16:34　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10311#discussion_r3393709497" target="_blank" rel="noopener">#10311 ↗</a> [Feature] [BugFix] DSV3.1-style fine-grained TP for DeepSeek-V4 DSA o_proj and embedding (backup) </h3><div>提醒 permute 参数写死，维度变化后可能需要调整。</div><p>The permute parameter is hardcoded and may need adjustment if the dimensions change in the future.</p><small>vllm_ascend/attention/dsa_v1.py</small></article><article data-month="2026-06" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>08　2026-06-11 14:13:04　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/10306#discussion_r3393687289" target="_blank" rel="noopener">#10306 ↗</a> [Feature] [Logger] Add file logging with daily rotation and configurable path for vllm-ascend</h3><div>建议检查日志目录的写权限。</div><p>It is necessary to ensure that the directory has write permission. Should this part include a validation check?</p><small>vllm_ascend/logger.py</small></article><article data-month="2026-06" data-kind="Issue 回复" data-repo="vime" data-lgtm="0"><aside>07　2026-06-10 13:04:41　<b>vime　·　Issue 回复</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/issues/210#issuecomment-4666737264" target="_blank" rel="noopener">#210 ↗</a> [NPU] Steps for Running Qwen3-4B GRPO on Ascend A3</h3><div>分享在昇腾 A3 上运行 Qwen3-4B GRPO 的训练与推理同卡部署脚本。</div><details><summary>展开完整训练脚本</summary><p>colocate train
+```
+#!/bin/bash
+
+# for rerun the task
+ray stop --force
+pkill -9 ray
+pkill -9 python
+sleep 3
+pkill -9 ray
+pkill -9 python
+
+set -ex
+
+export PYTHONBUFFERED=16
+export PYTHONPATH=/vime/vime-commit/Megatron-Bridge/src:/vime/vime-commit/Megatron-LM:$PYTHONPATH&quot;
+export ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+export RAY_EXPERIMENTAL_NOSET_ASCEND_RT_VISIBLE_DEVICES=1
+export HCCL_HOST_SOCKET_PORT_RANGE=60000-60050
+export HCCL_NPU_SOCKET_PORT_RANGE=61000-61050
+export HYDRA_FULL_ERROR=1
+export ASCEND_COREDUMP_SIGNAL=none
+export VLLM_ASCEND_ENABLE_NZ=0
+
+export TMS_HOOK_MODE=&quot;preload&quot;
+
+
+SCRIPT_DIR=&quot;$(cd -- &quot;$(dirname -- &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&gt;/dev/null &amp;&amp; pwd)&quot;
+VIME_ROOT=&quot;$(cd -- &quot;${SCRIPT_DIR}/..&quot; &amp;&gt;/dev/null &amp;&amp; pwd)&quot;
+source &quot;${SCRIPT_DIR}/models/qwen3-4B.sh&quot;
+
+CKPT_ARGS=(
+   --hf-checkpoint /mnt/weight/Qwen3-4B/
+   #--hf-checkpoint /root/Qwen3-4B-FP8
+   --ref-load /mnt/weight/Qwen3-4B/
+   --load /mnt/weight/Qwen3-4B/
+   --save /mnt/share/w00664509/Qwen3-4B_vime/
+   --save-interval 20
+)
+
+ROLLOUT_ARGS=(
+   --prompt-data /dataset/dapo-math-17k/dapo-math-17k.jsonl
+   --input-key prompt
+   --label-key label
+   --apply-chat-template
+   --rollout-shuffle
+   --rm-type deepscaler
+   --num-rollout 3000
+   --rollout-batch-size 4
+   --n-samples-per-prompt 8
+   --rollout-max-response-len 8192
+   --rollout-temperature 1
+
+   --global-batch-size 32
+   --balance-data
+)
+
+EVAL_ARGS=(
+   --eval-interval 20
+   --eval-prompt-data aime /dataset/aime-2024/aime-2024.jsonl
+   --n-samples-per-eval-prompt 16
+   --eval-max-response-len 16384
+   --eval-top-p 1
+)
+
+PERF_ARGS=(
+   --tensor-model-parallel-size 4
+   --sequence-parallel
+   --pipeline-model-parallel-size 1
+   --context-parallel-size 1
+   --expert-model-parallel-size 1
+   --expert-tensor-parallel-size 1
+
+   --recompute-granularity full
+   --recompute-method uniform
+   --recompute-num-layers 1
+
+   # --micro-batch-size 1
+   --use-dynamic-batch-size
+   --max-tokens-per-gpu 9216
+)
+
+GRPO_ARGS=(
+   --advantage-estimator grpo
+   --kl-loss-coef 0.00
+   --kl-loss-type low_var_kl
+   --entropy-coef 0.00
+   --eps-clip 0.2
+   --eps-clip-high 0.28
+)
+
+OPTIMIZER_ARGS=(
+   --optimizer adam
+   --lr 1e-6
+   --lr-decay-style constant
+   --weight-decay 0.1
+   --adam-beta1 0.9
+   --adam-beta2 0.98
+)
+
+WANDB_ARGS=(
+   # --use-wandb
+   # --wandb-project vime-dev
+   # --wandb-group qwen3-4B-test
+   # --wandb-key ${WANDB_KEY}
+)
+
+VLLM_ARGS=(
+   --rollout-num-gpus-per-engine 4
+   --vllm-gpu-memory-utilization 0.7
+   --vllm-enforce-eager
+)
+
+MISC_ARGS=(
+   # default dropout in megatron is 0.1
+   --attention-dropout 0.0
+   --hidden-dropout 0.0
+   # should be good for model performance
+   --accumulate-allreduce-grads-in-fp32
+   --attention-softmax-in-fp32
+   # need to comment this when using model with MLA
+   --attention-backend flash
+   --train-memory-margin-bytes 2147483648
+   --megatron-to-hf-mode bridge
+)
+
+# launch the master node of ray in container
+export MASTER_ADDR=${MASTER_ADDR:-&quot;127.0.0.1&quot;}
+ray start --head --node-ip-address ${MASTER_ADDR} --disable-usage-stats --dashboard-host=0.0.0.0 --dashboard-port=8265 --ray-debugger-external
+
+# Build the runtime environment JSON with proper variable substitution
+RUNTIME_ENV_JSON=&quot;{
+   \&quot;env_vars\&quot;: {
+      \&quot;CUDA_DEVICE_MAX_CONNECTIONS\&quot;: \&quot;1\&quot;,
+      \&quot;RAY_EXPERIMENTAL_NOSET_ASCEND_RT_VISIBLE_DEVICES\&quot;: \&quot;1\&quot;,
+      \&quot;ASCEND_TOOLKIT_HOME\&quot;: \&quot;/usr/local/CANN_9.0.0.B160/ascend-toolkit/latest/\&quot;,
+      \&quot;ASCEND_OPP_PATH\&quot;: \&quot;/usr/local/CANN_9.0.0.B160/ascend-toolkit/latest/opp/\&quot;,
+      \&quot;ASCEND_AICPU_PATH\&quot;: \&quot;/usr/local/CANN_9.0.0.B160/ascend-toolkit/latest/\&quot;,
+      \&quot;ASCEND_HOME_PATH\&quot;: \&quot;/usr/local/CANN_9.0.0.B160/ascend-toolkit/latest/\&quot;,
+      \&quot;set_env_path\&quot;: \&quot;/usr/local/CANN_9.0.0.B160/nnal/atb/set_env.sh\&quot;,
+      \&quot;HYDRA_FULL_ERROR\&quot;: \&quot;1\&quot;,
+      \&quot;RAY_DEBUG_POST_MORTEM\&quot;: \&quot;1\&quot;
+   }
+}&quot;
+
+ray job submit --address=&quot;http://127.0.0.1:8265&quot; \
+   --runtime-env-json=&quot;${RUNTIME_ENV_JSON}&quot; \
+   -- python3 train.py \
+   --train-backend megatron \
+   --actor-num-nodes 1 \
+   --actor-num-gpus-per-node 4 \
+   --rollout-num-gpus 4 \
+   --colocate \
+   ${MODEL_ARGS[@]} \
+   ${CKPT_ARGS[@]} \
+   ${ROLLOUT_ARGS[@]} \
+   ${OPTIMIZER_ARGS[@]} \
+   ${GRPO_ARGS[@]} \
+   ${WANDB_ARGS[@]} \
+   ${PERF_ARGS[@]} \
+   ${EVAL_ARGS[@]} \
+   ${VLLM_ARGS[@]} \
+   ${MISC_ARGS[@]}
+```</p></details><small></small></article><article data-month="2026-05" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>06　2026-05-27 17:37:03　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/33#discussion_r3309920047" target="_blank" rel="noopener">#33 ↗</a> add npu support.</h3><div>解释 Megatron Bridge 在 NPU 上无法解析 eplb_config 等配置参数，因此按需引入 vLLM 参数。</div><p>meagtron_bridge on npu cannot  parse parameters of type config. If all vLLM parameters are imported, it will also import parameters like &#x27;eplb_config&#x27;, leading to initialization errors. Therefore, at this stage, we can only import vLLM parameters on demand.</p><small>slime/backends/vllm_utils/arguments.py</small></article><article data-month="2026-05" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>05　2026-05-27 17:34:28　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/33#discussion_r3309905438" target="_blank" rel="noopener">#33 ↗</a> add npu support.</h3><div>在另一处资源配置中指出同样的 num_gpus 限制。</div><p>same reason as ray cannot use num_gpus on ascend.</p><small>vime/ray/placement_group.py</small></article><article data-month="2026-05" data-kind="PR 行内评论" data-repo="vime" data-lgtm="0"><aside>04　2026-05-27 17:32:54　<b>vime　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vime/pull/33#discussion_r3309896524" target="_blank" rel="noopener">#33 ↗</a> add npu support.</h3><div>指出在昇腾上使用 Ray 时不能用 num_gpus。</div><p>ray cannot use num_gpus on ascend.</p><small>vime/ray/placement_group.py</small></article><article data-month="2026-04" data-kind="PR 普通评论" data-repo="vllm-ascend" data-lgtm="0"><aside>03　2026-04-14 16:18:54　<b>vllm-ascend　·　PR 普通评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/7167#issuecomment-4242309849" target="_blank" rel="noopener">#7167 ↗</a> [Refactor] add check_and_update_config test.</h3><div>发送 /gemini summary 命令。</div><p>/gemini summary</p><small></small></article><article data-month="2026-03" data-kind="PR 行内评论" data-repo="vllm-ascend" data-lgtm="0"><aside>02　2026-03-24 11:22:46　<b>vllm-ascend　·　PR 行内评论</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/pull/7498#discussion_r2978755122" target="_blank" rel="noopener">#7498 ↗</a> [Fix][RL] Refactor weight transpose for RL.</h3><div>询问 w2_data 是否为非连续张量。</div><p>w2_data is a uncontinguous tensor?</p><small>vllm_ascend/worker/worker.py</small></article><article data-month="2026-03" data-kind="Issue 回复" data-repo="vllm-ascend" data-lgtm="0"><aside>01　2026-03-04 15:18:49　<b>vllm-ascend　·　Issue 回复</b></aside>
+<h3><a href="https://github.com/vllm-project/vllm-ascend/issues/5915#issuecomment-3995754646" target="_blank" rel="noopener">#5915 ↗</a> [Bug]: Transposing during wake_up causing MoE shape mismatch in RL scenarios.</h3><div>建议在 RL 加载权重后调用 process_weights_after_loading，并关联 verl 的 PR #4780。</div><p>add process_weights_after_loading after load_weight in rl. related_pr: https://github.com/verl-project/verl/pull/4780</p><small></small></article></main><script>
+const byId=id=>document.getElementById(id), rows=Array.from(document.querySelectorAll('article'));
+function update(){
+const repo=byId('repo').value, q=byId('query').value.trim().toLowerCase(), m=byId('month').value,k=byId('kind').value, skip=byId('skip').checked;
+let count=0;
+for(const row of rows){
+row.hidden=!!((repo&&row.dataset.repo!==repo)||(m&&row.dataset.month!==m)||(k&&row.dataset.kind!==k)||(skip&&row.dataset.lgtm==='1')||!row.textContent.toLowerCase().includes(q));
+if(!row.hidden)count++;
+}
+byId('empty').hidden=count>0;byId('count').textContent=count+' / '+rows.length;
+}
+document.querySelector('nav').addEventListener('input',update);
+byId('clearBtn').onclick=()=>{for(const id of ['query','month','kind','repo'])byId(id).value='';byId('skip').checked=false;update()};
+</script></html>
